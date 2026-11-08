@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     student.html - the STUDENT PORTAL
+     The page is empty boxes. student.js fills them with data
+     from the backend (fetch API) and charts.js draws the charts.
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal - DormLedge</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="portal">
+
+    <!-- ===== SIDEBAR (becomes a top bar on phones) ===== -->
+    <aside class="sidebar">
+      <a href="index.html" class="brand"><span class="brand-logo">🏠</span> DormLedge</a>
+      <div class="nav-groups">
+        <div class="nav-title">MY BUDGET</div>
+        <a class="nav-link" href="#s-dashboard">📊 Dashboard</a>
+        <a class="nav-link" href="#s-budget">🎯 Budget vs Actual</a>
+        <a class="nav-link" href="#s-expenses">🧾 Expense Ledger</a>
+        <div class="nav-title">MY DORM</div>
+      <a class="nav-link" href="#s-announcements">📢 Announcements <span class="nav-badge" id="badge-announce" style="display:none">0</span></a>
+        <a class="nav-link" href="#s-bills">📄 My Bills <span class="nav-badge" id="badge-bills" style="display:none">0</span></a>
+        <a class="nav-link" href="#s-contact">📞 Landlord Contact</a>
+        <a class="nav-link" href="#s-feedback">💬 Feedback Wall <span class="nav-badge" id="badge-feedback" style="display:none">0</span></a>
+      </div>
+      <div class="sidebar-user">
+        <div>
+          <div class="name" id="user-name">Loading...</div>
+          <div class="role" id="user-role"></div>
+        </div>
+        <button class="btn btn-small" id="logout-btn">Log out</button>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content">
+      <header class="page-head">
+        <div>
+          <h1>Student Allowance &amp; Expenses</h1>
+          <p class="muted" id="subtitle">Track your allowance and daily spending</p>
+        </div>
+        <div class="buttons">
+          <button class="btn" id="open-budget">💰 Allowance</button>
+          <button class="btn btn-primary" id="open-expense">+ Log expense</button>
+        </div>
+      </header>
+
+      <!-- Health message (On track / Watch your spending / Over budget) -->
+      <section id="s-dashboard" class="section">
+        <div class="card banner" id="banner"></div>
+        <div class="kpi-grid" id="kpis"></div>
+      </section>
+
+      <!-- Charts -->
+      <section id="s-budget" class="grid-chart">
+        <div class="card">
+          <div class="card-head"><h2>Spending by category</h2></div>
+          <div class="chart-box"><canvas id="chart-category"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Budget target vs actual</h2>
+            <button class="btn btn-small" id="edit-targets">Edit targets</button>
+          </div>
+          <div class="chart-box"><canvas id="chart-target"></canvas></div>
+        </div>
+      </section>
+
+      <section class="section card">
+        <div class="card-head"><h2>Daily spending trend</h2></div>
+        <div class="chart-box short"><canvas id="chart-trend"></canvas></div>
+      </section>
+
+      <!-- Expense table -->
+      <section id="s-expenses" class="section card">
+        <div class="card-head">
+          <h2>Expense ledger</h2>
+          <div class="toolbar">
+            <input type="search" id="search" placeholder="Search expenses...">
+            <button class="btn" id="export-csv">⬇ Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="expense-table"></div>
+      </section>
+
+      <section class="grid-2">
+        <div id="s-announcements" class="card">
+          <div class="card-head"><h2>Dorm announcements</h2></div>
+          <div id="announcement-list"></div>
+        </div>
+        <div id="s-contact" class="card">
+          <div class="card-head"><h2>Landlord contact</h2></div>
+          <div id="contact-card"></div>
+        </div>
+      </section>
+
+      <section id="s-bills" class="section card">
+        <div class="card-head"><h2>My rent &amp; utility bills</h2></div>
+        <div class="table-wrap" id="bill-table"></div>
+      </section>
+
+      <section id="s-feedback" class="section card">
+        <div class="card-head"><h2>Feedback &amp; ratings</h2></div>
+        <form id="feedback-form" class="feedback-form">
+          <div class="row">
+            <div class="star-input" id="star-input"></div>
+            <select id="fb-category"></select>
+          </div>
+          <div class="field">
+            <textarea id="fb-message" rows="3" maxlength="2000" placeholder="Share your experience with the dorm..."></textarea>
+          </div>
+          <div class="row" style="margin-bottom:0">
+            <label class="checkbox-row" style="margin:0"><input type="checkbox" id="fb-anon"> Post anonymously</label>
+            <button type="submit" class="btn btn-primary">Submit feedback</button>
+          </div>
+        </form>
+        <div id="feedback-wall" style="margin-top:20px"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===== POP-UP: add / edit expense ===== -->
+  <dialog id="expense-dialog">
+    <h2 id="expense-dialog-title">Log expense</h2>
+    <form id="expense-form">
+      <input type="hidden" id="exp-id">
+      <div class="field"><label for="exp-name">Expense name</label><input type="text" id="exp-name" maxlength="120" required></div>
+      <div class="form-grid">
+        <div class="field"><label for="exp-amount">Amount (₱)</label><input type="number" id="exp-amount" step="0.01" min="0.01" required></div>
+        <div class="field"><label for="exp-date">Date</label><input type="date" id="exp-date" required></div>
+      </div>
+      <div class="field"><label for="exp-category">Category</label><select id="exp-category"></select></div>
+      <div class="dialog-buttons">
+        <button type="button" class="btn" data-close="expense-dialog">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== POP-UP: allowance and budget targets ===== -->
+  <dialog id="budget-dialog">
+    <h2>Allowance &amp; budget targets</h2>
+    <form id="budget-form">
+      <div class="field"><label for="bud-allowance">Monthly allowance (₱)</label><input type="number" id="bud-allowance" min="0" step="0.01"></div>
+      <div class="form-grid" id="bud-targets"></div>
+      <p class="muted" id="bud-total" style="font-size:12px; margin-top:10px"></p>
+      <div class="dialog-buttons">
+        <button type="button" class="btn" data-close="budget-dialog">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save budget</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="chart.umd.js"></script>
+  <script src="api.js"></script>
+  <script src="charts.js"></script>
+  <script src="student.js"></script>
+</body>
+</html>

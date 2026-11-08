@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- signup.html - the SIGN UP page (student or landlord). The logic is in frontend-auth.js -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign up - DormLedge</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="auth-page">
+    <div class="card auth-box">
+      <a href="index.html" class="brand"><span class="brand-logo">🏠</span> DormLedge</a>
+      <h1>Create your account</h1>
+      <p class="sub">Choose your role to get started.</p>
+
+      <form id="signup-form">
+        <!-- Choose role -->
+        <div class="role-picker">
+          <button type="button" class="role-btn active" data-role="student">🎓 Student</button>
+          <button type="button" class="role-btn" data-role="landlord">💼 Landlord</button>
+        </div>
+
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input type="text" id="fullName" required maxlength="80">
+        </div>
+
+        <!-- Only shown when role = student -->
+        <div id="student-fields">
+          <div class="field">
+            <label for="dorm">Your dorm</label>
+            <select id="dorm"></select>
+          </div>
+          <div class="field">
+            <label for="room">Room number</label>
+            <input type="text" id="room" maxlength="20" placeholder="e.g. 204-B">
+          </div>
+        </div>
+
+        <!-- Only shown when role = landlord -->
+        <div id="landlord-fields" class="hidden">
+          <div class="field">
+            <label for="dormName">Dorm name</label>
+            <input type="text" id="dormName" maxlength="100" placeholder="e.g. Sunrise Dormitory">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" required autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="password">Password (at least 8 characters)</label>
+          <input type="password" id="password" required minlength="8" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Create account</button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+    </div>
+  </main>
+
+  <script src="api.js"></script>
+  <script src="frontend-auth.js"></script>
+</body>
+</html>

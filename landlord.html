@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     landlord.html - the LANDLORD PORTAL
+     The page is empty boxes. landlord.js fills them with data
+     from the backend (fetch API) and charts.js draws the chart.
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Landlord Portal - DormLedge</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="portal">
+
+    <!-- ===== SIDEBAR (becomes a top bar on phones) ===== -->
+    <aside class="sidebar">
+      <a href="index.html" class="brand"><span class="brand-logo">🏠</span> DormLedge</a>
+      <div class="nav-groups">
+        <div class="nav-title">OVERVIEW</div>
+        <a class="nav-link" href="#l-dashboard">📊 Dashboard</a>
+        <a class="nav-link" href="#l-analytics">📈 Monthly Analytics</a>
+        <div class="nav-title">MANAGE</div>
+        <a class="nav-link" href="#l-add-bill">➕ Add Bill</a>
+        <a class="nav-link" href="#l-bills">🧾 Tenant Bills <span class="nav-badge" id="badge-unpaid">0</span></a>
+        <a class="nav-link" href="#l-students">👥 Students <span class="nav-badge" id="badge-students">0</span></a>
+        <a class="nav-link" href="#l-announce">📢 Announcements</a>
+        <a class="nav-link" href="#l-contact">📞 Contact Info</a>
+        <a class="nav-link" href="#l-feedback">💬 Feedback <span class="nav-badge" id="badge-feedback" style="display:none">0</span></a>
+      </div>
+      <div class="sidebar-user">
+        <div>
+          <div class="name" id="user-name">Loading...</div>
+          <div class="role" id="user-role"></div>
+        </div>
+        <button class="btn btn-small" id="logout-btn">Log out</button>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content">
+      <header class="page-head">
+        <div>
+          <h1>Landlord Portal &amp; Dorm Management</h1>
+          <p class="muted" id="subtitle">Track payments, peak months and boarder notices</p>
+        </div>
+        <div class="buttons">
+          <a class="btn btn-primary" href="#l-announce">📢 New notice</a>
+        </div>
+      </header>
+
+      <!-- KPI cards -->
+      <section id="l-dashboard" class="section">
+        <div class="kpi-grid" id="kpis"></div>
+      </section>
+
+      <!-- Chart -->
+      <section id="l-analytics" class="section card">
+        <div class="card-head"><h2>Monthly rent &amp; utilities</h2></div>
+        <div class="chart-box" id="monthly-box"><canvas id="chart-monthly"></canvas></div>
+      </section>
+
+      <section class="grid-2">
+        <!-- Add bill form -->
+        <div id="l-add-bill" class="card">
+          <div class="card-head"><h2>Add rent &amp; utility bill</h2></div>
+          <form id="bill-form">
+            <div class="field"><label for="bill-student">Student</label><select id="bill-student"></select></div>
+            <div class="form-grid">
+              <div class="field"><label for="bill-rent">Rent (₱)</label><input type="number" id="bill-rent" min="0" step="0.01"></div>
+              <div class="field"><label for="bill-utilities">Utilities (₱)</label><input type="number" id="bill-utilities" min="0" step="0.01"></div>
+            </div>
+            <div class="field"><label for="bill-due">Due date</label><input type="date" id="bill-due" required></div>
+            <button type="submit" class="btn btn-primary btn-full">Add bill</button>
+          </form>
+        </div>
+
+        <!-- Contact form -->
+        <div id="l-contact" class="card">
+          <div class="card-head"><h2>Landlord contact information</h2></div>
+          <form id="contact-form" class="form-grid">
+            <div class="field full"><label for="c-dormName">Dorm name</label><input type="text" id="c-dormName" maxlength="100"></div>
+            <div class="field"><label for="c-dormLocation">Dorm location</label><input type="text" id="c-dormLocation" maxlength="200"></div>
+            <div class="field"><label for="c-phone">Phone number</label><input type="text" id="c-phone" maxlength="200"></div>
+            <div class="field"><label for="c-gcash">GCash number</label><input type="text" id="c-gcash" maxlength="200"></div>
+            <div class="field"><label for="c-facebook">Facebook profile link</label><input type="text" id="c-facebook" maxlength="200" placeholder="https://..."></div>
+            <div class="field"><label for="c-officeLocation">Office location</label><input type="text" id="c-officeLocation" maxlength="200"></div>
+            <div class="field"><label for="c-consultationHours">Consultation hours</label><input type="text" id="c-consultationHours" maxlength="200"></div>
+            <button type="submit" class="btn btn-primary full">Save contact info</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Bills table -->
+      <section id="l-bills" class="section card">
+        <div class="card-head">
+          <h2>Tenant bills</h2>
+          <div class="filter-tabs" id="bill-filter">
+            <button data-filter="all" class="active">all</button>
+            <button data-filter="unpaid">unpaid</button>
+            <button data-filter="paid">paid</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="bill-table"></div>
+      </section>
+
+      <!-- Students -->
+      <section id="l-students" class="section card">
+        <div class="card-head"><h2>Registered students</h2></div>
+        <div class="student-grid" id="student-list"></div>
+      </section>
+
+      <!-- Announcements -->
+      <section id="l-announce" class="section card">
+        <div class="card-head"><h2>Dorm announcements</h2></div>
+        <form id="announce-form" class="feedback-form">
+          <div class="form-grid">
+            <div class="field"><label for="an-title">Title</label><input type="text" id="an-title" maxlength="150"></div>
+            <div class="field"><label for="an-tag">Tag</label><select id="an-tag"></select></div>
+            <div class="field full"><label for="an-content">Message</label><textarea id="an-content" rows="3" maxlength="3000"></textarea></div>
+          </div>
+          <button type="submit" class="btn btn-primary">📢 Post announcement</button>
+        </form>
+        <div id="announcement-list" style="margin-top:20px"></div>
+      </section>
+
+      <!-- Feedback -->
+      <section id="l-feedback" class="section card">
+        <div class="card-head"><h2>Student feedback &amp; ratings</h2></div>
+        <div id="feedback-wall"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="chart.umd.js"></script>
+  <script src="api.js"></script>
+  <script src="charts.js"></script>
+  <script src="landlord.js"></script>
+</body>
+</html>

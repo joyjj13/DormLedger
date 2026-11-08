@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     index.html - the LANDING PAGE (first page visitors see)
+     REQUIREMENT: HTML - semantic structure, responsive meta tag
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- This line makes the page fit phone screens (responsive) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DormLedge - Student Allowance &amp; Landlord Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="landing">
+
+    <header class="landing-nav">
+      <a href="index.html" class="brand"><span class="brand-logo">🏠</span> DormLedge</a>
+      <nav style="display:flex; gap:10px">
+        <a href="login.html" class="btn">Log in</a>
+        <a href="signup.html" class="btn btn-primary">Sign up</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>Make your allowance last, <span>keep your rent paid.</span></h1>
+        <p>DormLedge helps dorm students track daily expenses and helps landlords manage bills, notices and feedback in one place.</p>
+        <div class="hero-buttons">
+          <a href="signup.html" class="btn btn-primary">Create a free account</a>
+          <a href="login.html" class="btn">I already have an account</a>
+        </div>
+      </section>
+
+      <section class="feature-grid">
+        <article class="card feature">
+          <div class="icon">🎓</div>
+          <h3>For students</h3>
+          <p>Log expenses, set budget targets, see spending charts, forecasts, your bills and your landlord's announcements.</p>
+        </article>
+        <article class="card feature">
+          <div class="icon">💼</div>
+          <h3>For landlords</h3>
+          <p>Create rent and utility bills, mark payments, see collection rate and peak months, and manage your boarders.</p>
+        </article>
+        <article class="card feature">
+          <div class="icon">📊</div>
+          <h3>Dashboards &amp; reports</h3>
+          <p>Live charts and analytics for both roles, plus a feedback wall with ratings in six categories.</p>
+        </article>
+      </section>
+    </main>
+
+  </div>
+</body>
+</html>
