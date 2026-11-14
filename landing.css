@@ -1,0 +1,112 @@
+/* ============================================================
+   landing.css - photo hero, two cards, dark footer
+   Colors: navy + green + cream (from the DormLedge logo)
+   ============================================================ */
+
+/* ----- 1. COLORS (change them here) ----- */
+body.lp {
+  --lp-ink: #1f3a6e;     /* navy text */
+  --lp-muted: #5b6785;   /* gray text */
+  --lp-blue: #1f3a6e;    /* buttons, links, checkmarks (navy) */
+  --lp-green: #5aab4b;   /* green accent */
+  --lp-line: #e3e0d8;    /* borders */
+  margin: 0;
+  background: #faf8f3;   /* cream */
+  color: var(--lp-ink);
+}
+.lp a { text-decoration: none; color: inherit; }
+
+/* ----- 2. TOP AREA: photo + cream fade on the left ----- */
+.lp-top {
+  padding: 24px 48px 40px;
+  background-color: #faf8f3;   /* shows if hero.jpg is missing */
+  background-image:
+    linear-gradient(90deg, rgba(250, 248, 243, 0.95) 0%, rgba(250, 248, 243, 0.6) 45%, rgba(250, 248, 243, 0) 75%),
+    url("hero.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+/* ----- 3. NAV BAR ----- */
+.lp-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.lp-brand { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 800; }
+.lp-brand img { width: 40px; height: 40px; object-fit: contain; }
+.lp-brand em { color: var(--lp-green); font-style: normal; }
+.lp-actions { display: flex; gap: 10px; }
+
+.lp-btn { padding: 10px 22px; border-radius: 999px; border: 1px solid var(--lp-blue); color: var(--lp-blue); font-weight: 600; }
+.lp-btn-blue { background: var(--lp-blue); color: #fff; }
+
+/* ----- 4. HEADLINE ----- */
+.lp-intro { margin: 30px 0; }
+.lp-intro h1 { font-size: 52px; line-height: 1.05; margin: 0 0 10px; }
+.lp-intro h1 span {            /* navy to green gradient text */
+  background: linear-gradient(90deg, #1f3a6e, #5aab4b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lp-intro p { color: var(--lp-muted); font-size: 18px; margin: 0; }
+
+/* ----- 5. THE TWO CARDS (side by side) ----- */
+.lp-cards { display: flex; gap: 24px; align-items: flex-start; max-width: 760px; }
+.lp-card { flex: 1; background: #fff; border-radius: 20px; padding: 20px; box-shadow: 0 16px 40px rgba(31, 58, 110, 0.15); }
+.lp-card-low { margin-top: 8px; }   /* second card sits a little lower */
+.lp-card h3 { margin: 0 0 12px; font-size: 16px; }
+.lp-card h2 { margin: 0 0 6px; font-size: 24px; }
+.lp-card p { margin: 0 0 12px; color: var(--lp-muted); }
+.lp-card ul { list-style: none; padding: 0; margin: 0 0 16px; }
+.lp-card li { padding: 4px 0; }
+.lp-card li::before { content: "✓ "; color: var(--lp-green); font-weight: 700; }
+
+/* mini dashboard inside a card */
+.lp-dash { border: 1px solid var(--lp-line); border-radius: 12px; overflow: hidden; }
+.lp-dash-head { display: flex; justify-content: space-between; background: #1f3a6e; color: #fff; padding: 10px 14px; font-size: 14px; }
+.lp-dash-body { padding: 14px; }
+.lp-dash-body small { display: block; color: var(--lp-muted); }
+.lp-money { display: block; font-size: 26px; }
+.lp-stats { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.lp-line-row { display: flex; justify-content: space-between; border-top: 1px solid var(--lp-line); padding-top: 10px; margin-top: 10px; }
+.lp-green { color: var(--lp-green); }
+
+
+/* ----- 7. CENTER MESSAGE + 4 ICONS ----- */
+.lp-bottom { text-align: center; margin-top: 30px; }
+.lp-bottom h2 { margin: 0 0 6px; font-size: 28px; }
+.lp-bottom p { color: var(--lp-muted); margin: 0 0 24px; }
+.lp-perks { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 700px; margin: 0 auto; gap: 16px; font-size: 14px; }
+.lp-perks span { display: block; font-size: 30px; margin-bottom: 6px; }
+
+/* ----- 8. DARK FOOTER ----- */
+.lp-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #1f3a6e; color: #fff; padding: 20px 48px; }
+.lp-footer small { color: #c9d3ea; }
+.lp-footer-links { display: flex; gap: 24px; }
+
+/* ----- BRAND PICTURE on the right, with fading edges ----- */
+.lp-top { position: relative; }          /* the picture is placed inside this */
+
+.lp-hero-art {
+  position: absolute;
+  top: 90px;
+  right: 2%;
+  width: 46%;
+  z-index: 0;                            /* behind the cards */
+
+  /* fade: solid in the middle, see-through at the edges */
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 45%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, #000 45%, transparent 75%);
+}
+
+/* keep the nav, headline and cards above the picture */
+.lp-nav, .lp-top main { position: relative; z-index: 1; }
+
+/* ----- 9. PHONE AND TABLET (keep at the very bottom) ----- */
+@media (max-width: 900px) {
+  .lp-top { padding: 16px; }
+  .lp-intro h1 { font-size: 38px; }
+  .lp-cards { flex-direction: column; }
+  .lp-card-low { margin-top: 0; }
+  .lp-perks { grid-template-columns: 1fr 1fr; }
+  .lp-footer { padding: 20px 16px; }
+  .lp-hero-art { display: none; }
+}
