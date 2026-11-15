@@ -2,7 +2,7 @@
 // charts.js - draws the charts using Chart.js
 // REQUIREMENT: Modern web feature - dashboards and data visualization
 //
-// Chart.js is loaded from js/vendor/chart.umd.js (works offline).
+// Chart.js is loaded from chart.umd.js (works offline).
 // Each function below draws ONE chart into a <canvas> in the page.
 // The numbers come from the backend (route-reports.js).
 // ============================================================

@@ -54,9 +54,23 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong on the server' });
 });
 
-//seedIfEmpty();
+seedIfEmpty();
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`DormLedge is running!  Open http://localhost:${PORT}`);
-});
+// If port 3000 is already busy (for example an old "npm start" is still open),
+// try 3001, 3002, ... automatically instead of crashing.
+const START_PORT = Number(process.env.PORT) || 3000;
+
+function startServer(port) {
+  const server = app.listen(port, () => {
+    console.log(`DormLedge is running!  Open http://localhost:${port}`);
+  });
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE' && port < START_PORT + 10) {
+      console.log(`Port ${port} is busy. Trying port ${port + 1}...`);
+      startServer(port + 1);
+    } else {
+      throw err;
+    }
+  });
+}
+startServer(START_PORT);
