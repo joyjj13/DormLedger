@@ -13,7 +13,8 @@
 let me;                                   // the logged-in student
 let expenses = [];                        // all expenses from the server
 let budget = { allowance: 0, targets: {} };
-let rating = 5;                           // stars chosen in the feedback form
+let rating = 5;
+let newestAnnounceId = 0;                           // stars chosen in the feedback form
 let editingId = null;                     // expense being edited (null = adding a new one)
 let myBills = [];                         // bills from the landlord (shown on the calendar)
 let schedule = [];                        // payments the student scheduled
@@ -316,7 +317,9 @@ async function loadBills() {
 async function loadAnnouncements() {
   try {
     const list = await api('GET', '/announcements');
-    document.getElementById('badge-announce').textContent = list.length;
+    newestAnnounceId = newestId(list);
+    const seen = getSeenId(me.id, 'announce');
+    showBadge('badge-announce', list.filter((n) => n.id > seen).length);
     document.getElementById('announcement-list').innerHTML = list.length
       ? list.map((n) => `
           <div class="list-item">
@@ -495,6 +498,11 @@ async function deleteSchedule(id) {
 
 // ---------- BUTTONS AND EVENTS ----------
 function setupButtons() {
+  document.querySelector('a[href="#s-announcements"]').addEventListener('click', () => {
+  setSeenId(me.id, 'announce', newestAnnounceId);
+  showBadge('badge-announce', 0);
+  });
+  setInterval(loadAnnouncements, 15000); 
   document.getElementById('logout-btn').addEventListener('click', logout);
   document.getElementById('open-budget').addEventListener('click', openBudgetDialog);
   document.getElementById('edit-targets').addEventListener('click', openBudgetDialog);
