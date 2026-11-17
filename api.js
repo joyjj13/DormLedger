@@ -6,14 +6,34 @@
 // ============================================================
 
 // Same lists as constants.js (used for the dropdown menus)
-const EXPENSE_CATEGORIES = ['Food', 'Rent', 'Electricity', 'Water', 'School', 'Transportation', 'Other'];
+const EXPENSE_CATEGORIES = ['Food', 'Needs', 'Wants', 'Needs to Pay'];
+
+// Expense Type choices that appear after the student picks a category
+// (Expenses page). You can add or rename types here.
+const EXPENSE_TYPES = {
+  'Food': ['Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Drinks', 'Groceries'],
+  'Needs': ['Transportation', 'School Supplies', 'Printing', 'Load / Data', 'Toiletries', 'Laundry', 'Medicine'],
+  'Wants': ['Milk Tea / Coffee', 'Movies', 'Shopping', 'Games', 'Hangout', 'Subscriptions'],
+  'Needs to Pay': ['Dorm Rent', 'Electricity Bill', 'Water Bill', 'Internet Bill', 'Other Bills'],
+};
+
+// Payment types for the Calendar page
+const PAYMENT_TYPES = ['Dorm Rent', 'Electricity Bill', 'Water Bill', 'Internet Bill', 'Other Bills'];
+
+// Old category names from earlier versions -> the group they now belong to
+const LEGACY_CATEGORIES = {
+  Rent: 'Needs to Pay', Electricity: 'Needs to Pay', Water: 'Needs to Pay',
+  School: 'Needs', Transportation: 'Needs', Other: 'Wants',
+};
+function normalizeCategory(category) {
+  return EXPENSE_CATEGORIES.includes(category) ? category : (LEGACY_CATEGORIES[category] || 'Needs');
+}
 const FEEDBACK_CATEGORIES = ['Maintenance', 'Facilities', 'Cleanliness', 'Management', 'WiFi & Utilities', 'General'];
 const ANNOUNCEMENT_TAGS = ['General', 'Maintenance', 'Payment', 'Rules', 'Urgent', 'Event'];
 
 // Chart colors (one color per expense category)
 const CATEGORY_COLORS = {
-  Food: '#3ddcb0', Rent: '#5aa9f0', Electricity: '#f2b84b', Water: '#b58cf0',
-  School: '#9bd05c', Transportation: '#f0674f', Other: '#8b97ab',
+  'Food': '#3ddcb0', 'Needs': '#5aa9f0', 'Wants': '#b58cf0', 'Needs to Pay': '#f2b84b',
 };
 
 // ---------- LOGIN TOKEN (kept in the browser) ----------

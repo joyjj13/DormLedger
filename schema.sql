@@ -82,3 +82,15 @@ CREATE TABLE IF NOT EXISTS feedback (
   anonymous   INTEGER NOT NULL DEFAULT 0,
   created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+
+-- Payments a student puts on their own Calendar (rent, electricity, water, internet...)
+CREATE TABLE IF NOT EXISTS payment_schedules (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name       TEXT NOT NULL,
+  amount     REAL NOT NULL CHECK (amount > 0),
+  due_date   TEXT NOT NULL,              -- format: YYYY-MM-DD
+  paid       INTEGER NOT NULL DEFAULT 0,
+  paid_at    TEXT
+);

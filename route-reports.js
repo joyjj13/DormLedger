@@ -10,7 +10,7 @@
 const express = require('express');
 const db = require('./db');
 const { requireLogin, requireRole } = require('./middleware-auth');
-const { EXPENSE_CATEGORIES } = require('./constants');
+const { EXPENSE_CATEGORIES, LEGACY_CATEGORIES } = require('./constants');
 
 const router = express.Router();
 router.use(requireLogin);
@@ -36,7 +36,7 @@ router.get('/student', requireRole('student'), (req, res) => {
   const byCategory = {};
   EXPENSE_CATEGORIES.forEach((c) => (byCategory[c] = 0));
   expenses.forEach((e) => {
-    const c = EXPENSE_CATEGORIES.includes(e.category) ? e.category : 'Other';
+    const c = EXPENSE_CATEGORIES.includes(e.category) ? e.category : (LEGACY_CATEGORIES[e.category] || 'Needs');
     byCategory[c] += e.amount;
   });
 

@@ -1,5 +1,5 @@
 // ============================================================
-// student.js - everything that happens on the STUDENT PORTAL
+// student.js - everything that happens on the STUDENT PORTAL (expenses, calendar, budget, bills...)
 // REQUIREMENT: JavaScript - Fetch API, DOM updates, events, CRUD
 //
 // How this file works:
@@ -14,9 +14,11 @@ let me;                                   // the logged-in student
 let expenses = [];                        // all expenses from the server
 let budget = { allowance: 0, targets: {} };
 let rating = 5;                           // stars chosen in the feedback form
-let newestAnnounceId = 0;   
-let newestBillId = 0;
-let newestFeedbackId = 0; 
+let editingId = null;                     // expense being edited (null = adding a new one)
+let myBills = [];                         // bills from the landlord (shown on the calendar)
+let schedule = [];                        // payments the student scheduled
+let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1); // month shown in the calendar
+
 // ---------- START ----------
 async function init() {
   me = await requireLogin('student');     // go to login page if not logged in
@@ -26,7 +28,9 @@ async function init() {
   document.getElementById('user-role').textContent = 'Student · Room ' + me.room_number;
 
   // Fill the dropdown menus
-  fillSelect('exp-category', EXPENSE_CATEGORIES, 'Food');
+  fillOptions('expense-category', EXPENSE_CATEGORIES, 'Select category');
+  fillOptions('payment-name', PAYMENT_TYPES, 'Select payment');
+  resetExpenseForm();
   fillSelect('fb-category', FEEDBACK_CATEGORIES, 'General');
   drawStarInput();
   setupButtons();
@@ -38,6 +42,7 @@ function refreshAll() {
   loadDashboard();
   loadExpenses();
   loadBills();
+  loadSchedule();
   loadAnnouncements();
   loadContact();
   loadFeedback();
@@ -54,6 +59,7 @@ async function loadDashboard() {
     budget = budgetData;
     renderBanner(report);
     renderKpis(report);
+    renderAlert(report);
     drawCategoryChart('chart-category', report.byCategory);
     drawTargetChart('chart-target', budget.targets, report.byCategory);
     drawTrendChart('chart-trend', report.trend);
@@ -96,7 +102,7 @@ function renderKpis(r) {
     .join('');
 }
 
-// ---------- EXPENSES (table, search, CSV) ----------
+// ---------- EXPENSES PAGE (add form, recent list, search, CSV) ----------
 async function loadExpenses() {
   try {
     expenses = await api('GET', '/expenses');
@@ -104,83 +110,63 @@ async function loadExpenses() {
   } catch (err) { toast(err.message, 'error'); }
 }
 
-// Expenses that match what the student typed in the search box
-function filteredExpenses() {
-  const text = document.getElementById('search').value.toLowerCase();
-  return expenses.filter((e) => `${e.name} ${e.category} ${e.expense_date}`.toLowerCase().includes(text));
+// Fill a dropdown: first a "Select..." option, then the choices
+function fillOptions(selectId, list, placeholder, selected) {
+  const options = list.map((item) => `<option value="${esc(item)}" ${item === selected ? 'selected' : ''}>${esc(item)}</option>`);
+  document.getElementById(selectId).innerHTML = `<option value="">${esc(placeholder)}</option>` + options.join('');
 }
 
-function renderExpenses() {
-  const list = filteredExpenses();
-  const box = document.getElementById('expense-table');
-  if (!list.length) {
-    box.innerHTML = `<div class="empty">${expenses.length ? 'No expenses match your search.' : 'No expenses logged yet. Click “Log expense” to add one.'}</div>`;
-    return;
-  }
-  const rows = list.map((e) => `
-    <tr>
-      <td class="muted">${esc(e.expense_date)}</td>
-      <td><b>${esc(e.name)}</b></td>
-      <td><span class="pill"><span class="dot" style="background:${CATEGORY_COLORS[e.category] || '#8b97ab'}"></span>${esc(e.category)}</span></td>
-      <td class="right"><b>${peso(e.amount)}</b></td>
-      <td class="right nowrap">
-        <button class="btn btn-small" data-action="edit-expense" data-id="${e.id}">Edit</button>
-        <button class="btn btn-small btn-danger" data-action="delete-expense" data-id="${e.id}">Delete</button>
-      </td>
-    </tr>`).join('');
-  box.innerHTML = `<table>
-      <thead><tr><th>Date</th><th>Expense</th><th>Category</th><th class="right">Amount</th><th></th></tr></thead>
-      <tbody>${rows}</tbody></table>`;
+// When the student picks a Category, show the Expense Types that belong to it
+function fillExpenseTypes(category, selectedType) {
+  const types = EXPENSE_TYPES[category] || [];
+  // An old expense may have a type that is not in the list - keep it so editing does not erase it
+  if (selectedType && !types.includes(selectedType)) types.push(selectedType);
+  fillOptions('expense-name', types, category ? 'Select expense type' : 'Select a category first', selectedType);
 }
 
-// Download the shown expenses as a .csv file (opens in Excel)
-function exportCSV() {
-  const list = filteredExpenses();
-  if (!list.length) return toast('No expenses to export', 'error');
-  const quote = (text) => `"${String(text).replace(/"/g, '""')}"`;
-  const lines = ['Date,Expense,Category,Amount'];
-  list.forEach((e) => lines.push([e.expense_date, quote(e.name), e.category, e.amount.toFixed(2)].join(',')));
-
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = `dormledge-expenses-${todayISO()}.csv`;
-  link.click();
-  URL.revokeObjectURL(link.href);
+// Put the form back to "Add an Expense" mode
+function resetExpenseForm() {
+  editingId = null;
+  document.getElementById('expense-form').reset();
+  document.getElementById('expense-date').value = todayISO();
+  fillExpenseTypes('', '');
+  document.getElementById('expense-form-title').textContent = 'Add an Expense';
+  document.getElementById('expense-submit').textContent = 'Add Expense';
+  document.getElementById('expense-cancel').classList.add('hidden');
 }
 
-// ---------- ADD / EDIT EXPENSE (pop-up form) ----------
-function openExpenseDialog(expense) {
-  document.getElementById('expense-dialog-title').textContent = expense ? 'Edit expense' : 'Log expense';
-  document.getElementById('exp-id').value = expense ? expense.id : '';
-  document.getElementById('exp-name').value = expense ? expense.name : '';
-  document.getElementById('exp-amount').value = expense ? expense.amount : '';
-  document.getElementById('exp-date').value = expense ? expense.expense_date : todayISO();
-  document.getElementById('exp-category').value = expense ? expense.category : 'Food';
-  document.getElementById('expense-dialog').showModal();
+// "Edit" button: load the expense into the same form
+function startEditExpense(id) {
+  const expense = expenses.find((e) => e.id === id);
+  if (!expense) return;
+  editingId = id;
+  const category = normalizeCategory(expense.category);
+  document.getElementById('expense-category').value = category;
+  fillExpenseTypes(category, expense.name);
+  document.getElementById('expense-amount').value = expense.amount;
+  document.getElementById('expense-date').value = expense.expense_date;
+  document.getElementById('expense-form-title').textContent = 'Edit Expense';
+  document.getElementById('expense-submit').textContent = 'Save Changes';
+  document.getElementById('expense-cancel').classList.remove('hidden');
+  document.getElementById('expense-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 async function saveExpense(event) {
   event.preventDefault();
-  const id = document.getElementById('exp-id').value;
   const body = {
-    name: document.getElementById('exp-name').value,
-    amount: document.getElementById('exp-amount').value,
-    date: document.getElementById('exp-date').value,
-    category: document.getElementById('exp-category').value,
+    category: document.getElementById('expense-category').value,
+    name: document.getElementById('expense-name').value,   // the Expense Type is saved as the name
+    amount: document.getElementById('expense-amount').value,
+    date: document.getElementById('expense-date').value,
   };
   try {
-    // No id = new expense (POST). Has id = update existing (PUT).
-    if (id) await api('PUT', '/expenses/' + id, body);
+    // editingId = null means a new expense (POST). Otherwise update the existing one (PUT).
+    if (editingId) await api('PUT', '/expenses/' + editingId, body);
     else await api('POST', '/expenses', body);
-    document.getElementById('expense-dialog').close();
-    toast(id ? 'Expense updated' : 'Expense added');
-    if (!id && body.category === 'Rent') {
-      setSeenId(me.id, 'bill', newestBillId);
-      showBadge('badge-bills', 0);
-    }
+    toast(editingId ? 'Expense updated' : 'Expense added');
+    resetExpenseForm();
     loadExpenses();
-    loadDashboard(); // numbers and charts change too
+    loadDashboard(); // numbers, charts, alert and forecast change too
   } catch (err) { toast(err.message, 'error'); }
 }
 
@@ -189,10 +175,91 @@ async function deleteExpense(id) {
   if (!confirm(`Delete "${expense.name}"?`)) return;
   try {
     await api('DELETE', '/expenses/' + id);
+    if (editingId === id) resetExpenseForm();
     toast('Expense deleted');
     loadExpenses();
     loadDashboard();
   } catch (err) { toast(err.message, 'error'); }
+}
+
+// Expenses that match what the student typed in the search box
+function filteredExpenses() {
+  const text = document.getElementById('search').value.toLowerCase();
+  return expenses.filter((e) => `${e.name} ${normalizeCategory(e.category)} ${e.expense_date}`.toLowerCase().includes(text));
+}
+
+// The "Recent Expenses" list
+function renderExpenses() {
+  const list = filteredExpenses();
+  const box = document.getElementById('expense-list');
+  if (!list.length) {
+    box.innerHTML = `<p class="empty">${expenses.length ? 'No expenses match your search.' : 'No expenses recorded yet.'}</p>`;
+    return;
+  }
+  box.innerHTML = list.map((e) => {
+    const category = normalizeCategory(e.category);
+    return `
+      <div class="expense-item">
+        <div class="expense-info">
+          <b>${esc(e.name)}</b>
+          <span class="muted"><span class="dot" style="background:${CATEGORY_COLORS[category]}"></span>${esc(category)} · ${esc(e.expense_date)}</span>
+        </div>
+        <div class="expense-amount">${peso(e.amount)}</div>
+        <div class="expense-buttons">
+          <button class="btn btn-small" data-action="edit-expense" data-id="${e.id}">Edit</button>
+          <button class="btn btn-small btn-danger" data-action="delete-expense" data-id="${e.id}">Delete</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// Budget Alert and Money Forecast (uses the numbers calculated by the backend report)
+function renderAlert(r) {
+  const alertBox = document.getElementById('alert');
+  const forecastBox = document.getElementById('forecast');
+
+  if (r.allowance <= 0) {
+    alertBox.textContent = 'Set your monthly allowance (use the Allowance button) to get budget alerts.';
+  } else if (r.spentPct >= 100) {
+    alertBox.textContent = `⚠️ You are over your allowance by ${peso(r.spent - r.allowance)}. Try to pause Wants this month.`;
+  } else if (r.spentPct >= 75) {
+    alertBox.textContent = `⚠️ You have used ${r.spentPct.toFixed(0)}% of your allowance. Only ${peso(r.remaining)} is left.`;
+  } else if (r.spent > 0) {
+    alertBox.textContent = `✅ You are on track. You have used ${r.spentPct.toFixed(0)}% of your allowance.`;
+  } else {
+    alertBox.textContent = "You're all set! Start recording your expenses.";
+  }
+
+  if (r.spent <= 0) {
+    forecastBox.textContent = 'Add expenses to see your spending forecast.';
+  } else {
+    let text = `At ${peso(r.dailyRate)} per day, you will spend about ${peso(r.forecast)} by the end of the month.`;
+    if (r.allowance > 0) {
+      const diff = r.allowance - r.forecast;
+      text += diff >= 0 ? ` That is ${peso(diff)} under your allowance.` : ` That is ${peso(-diff)} over your allowance.`;
+    }
+    // only give a daily limit while there is still money left
+    if (r.remaining > 0 && r.daysLeft > 0) {
+      text += ` To stay within budget, spend at most ${peso(r.safeDaily)} per day for the next ${r.daysLeft} day${r.daysLeft === 1 ? '' : 's'}.`;
+    }
+    forecastBox.textContent = text;
+  }
+}
+
+// Download the shown expenses as a .csv file (opens in Excel)
+function exportCSV() {
+  const list = filteredExpenses();
+  if (!list.length) return toast('No expenses to export', 'error');
+  const quote = (text) => `"${String(text).replace(/"/g, '""')}"`;
+  const lines = ['Date,Expense,Category,Amount'];
+  list.forEach((e) => lines.push([e.expense_date, quote(e.name), normalizeCategory(e.category), e.amount.toFixed(2)].join(',')));
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `dormledge-expenses-${todayISO()}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
 }
 
 // ---------- ALLOWANCE AND BUDGET TARGETS (pop-up form) ----------
@@ -232,9 +299,8 @@ async function saveBudget(event) {
 async function loadBills() {
   try {
     const bills = await api('GET', '/bills/mine');
-newestBillId = newestId(bills);
-const seen = getSeenId(me.id, 'bill');
-showBadge('badge-bills', bills.filter((b) => !b.paid && b.id > seen).length);
+    myBills = bills;
+    renderCalendar(); // landlord bills also appear on the calendar
     const box = document.getElementById('bill-table');
     if (!bills.length) { box.innerHTML = '<div class="empty">No bills issued to you yet.</div>'; return; }
     box.innerHTML = `<table>
@@ -250,9 +316,7 @@ showBadge('badge-bills', bills.filter((b) => !b.paid && b.id > seen).length);
 async function loadAnnouncements() {
   try {
     const list = await api('GET', '/announcements');
-    newestAnnounceId = newestId(list);
-const seen = getSeenId(me.id, 'announce');
-showBadge('badge-announce', list.filter((n) => n.id > seen).length);
+    document.getElementById('badge-announce').textContent = list.length;
     document.getElementById('announcement-list').innerHTML = list.length
       ? list.map((n) => `
           <div class="list-item">
@@ -286,11 +350,7 @@ async function loadContact() {
 // ---------- FEEDBACK ----------
 async function loadFeedback() {
   try {
-    const list = await api('GET', '/feedback');
-newestFeedbackId = newestId(list);
-const seen = getSeenId(me.id, 'feedback');
-showBadge('badge-feedback', list.filter((f) => f.id > seen && !f.is_mine).length);
-document.getElementById('feedback-wall').innerHTML = feedbackWallHTML(list);
+    document.getElementById('feedback-wall').innerHTML = feedbackWallHTML(await api('GET', '/feedback'));
   } catch (err) { toast(err.message, 'error'); }
 }
 
@@ -318,27 +378,134 @@ async function sendFeedback(event) {
   } catch (err) { toast(err.message, 'error'); }
 }
 
+// ---------- CALENDAR PAGE ----------
+// The calendar shows TWO kinds of payments:
+//   1. bills from the landlord (read only, from /api/bills/mine)
+//   2. payments the student scheduled (from /api/schedule, can be marked paid or deleted)
+async function loadSchedule() {
+  try {
+    schedule = await api('GET', '/schedule');
+    renderCalendar();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+// Put both kinds into one list so the calendar can treat them the same way
+function allPayments() {
+  const fromLandlord = myBills.map((b) => ({
+    own: false, id: b.id, name: 'Rent & utilities', amount: b.rent + b.utilities, due_date: b.due_date, paid: b.paid,
+  }));
+  const fromStudent = schedule.map((p) => ({
+    own: true, id: p.id, name: p.name, amount: p.amount, due_date: p.due_date, paid: p.paid,
+  }));
+  return fromLandlord.concat(fromStudent);
+}
+
+// 'paid', 'overdue' or 'upcoming'
+function paymentStatus(p) {
+  if (p.paid) return 'paid';
+  return p.due_date < todayISO() ? 'overdue' : 'upcoming';
+}
+
+function renderCalendar() {
+  const year = calendarMonth.getFullYear();
+  const month = calendarMonth.getMonth();
+  const prefix = `${year}-${String(month + 1).padStart(2, '0')}`; // e.g. "2026-11"
+  const payments = allPayments();
+
+  document.getElementById('calendar-month').textContent =
+    calendarMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  // --- the grid: weekday names, empty cells before day 1, then one cell per day ---
+  const firstWeekday = new Date(year, month, 1).getDay();      // 0 = Sunday
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  let html = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => `<div class="cal-head">${d}</div>`).join('');
+  for (let i = 0; i < firstWeekday; i++) html += '<div class="cal-day blank"></div>';
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateText = `${prefix}-${String(day).padStart(2, '0')}`;
+    const dots = payments
+      .filter((p) => p.due_date === dateText)
+      .map((p) => `<span class="cal-dot ${paymentStatus(p)}" title="${esc(p.name)} - ${peso(p.amount)}">${esc(p.name)}</span>`)
+      .join('');
+    html += `<div class="cal-day ${dateText === todayISO() ? 'today' : ''}"><span class="cal-num">${day}</span>${dots}</div>`;
+  }
+  document.getElementById('calendar-grid').innerHTML = html;
+
+  // --- the list of payments for this month ---
+  const monthPayments = payments.filter((p) => p.due_date.startsWith(prefix)).sort((a, b) => a.due_date.localeCompare(b.due_date));
+  const box = document.getElementById('calendar-list');
+  if (!monthPayments.length) {
+    box.innerHTML = '<div class="empty">No payments scheduled this month.</div>';
+    return;
+  }
+  box.innerHTML = `<table style="min-width:440px">
+    <thead><tr><th>Due</th><th>Payment</th><th class="right">Amount</th><th>Status</th><th></th></tr></thead>
+    <tbody>${monthPayments.map((p) => `
+      <tr>
+        <td class="nowrap">${esc(p.due_date)}</td>
+        <td>${esc(p.name)}${p.own ? '' : ' <span class="muted" style="font-size:11px">(landlord)</span>'}</td>
+        <td class="right"><b>${peso(p.amount)}</b></td>
+        <td>${statusPill(p.paid, p.due_date)}</td>
+        <td class="right nowrap">${p.own ? `
+          <button class="btn btn-small" data-action="toggle-schedule-paid" data-id="${p.id}">${p.paid ? '↩ Unpaid' : '✔ Paid'}</button>
+          <button class="btn btn-small btn-danger" data-action="delete-schedule" data-id="${p.id}">Delete</button>` : ''}
+        </td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+function changeMonth(step) {
+  calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + step, 1);
+  renderCalendar();
+}
+
+async function addSchedule(event) {
+  event.preventDefault();
+  const dueDate = document.getElementById('payment-date').value;
+  try {
+    await api('POST', '/schedule', {
+      name: document.getElementById('payment-name').value,
+      amount: document.getElementById('payment-amount').value,
+      dueDate,
+    });
+    document.getElementById('payment-form').reset();
+    toast('Payment schedule added');
+    // jump the calendar to the month of the new payment so the student sees it
+    const [y, m] = dueDate.split('-').map(Number);
+    calendarMonth = new Date(y, m - 1, 1);
+    loadSchedule();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function toggleSchedulePaid(id) {
+  const payment = schedule.find((p) => p.id === id);
+  try {
+    await api('PATCH', `/schedule/${id}/paid`, { paid: !payment.paid });
+    loadSchedule();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function deleteSchedule(id) {
+  if (!confirm('Delete this payment schedule?')) return;
+  try {
+    await api('DELETE', '/schedule/' + id);
+    toast('Payment schedule deleted');
+    loadSchedule();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
 // ---------- BUTTONS AND EVENTS ----------
 function setupButtons() {
-  
-document.querySelector('a[href="#s-announcements"]').addEventListener('click', () => {
-  setSeenId(me.id, 'announce', newestAnnounceId);
-  showBadge('badge-announce', 0);
-});
-document.querySelector('a[href="#s-feedback"]').addEventListener('click', () => {
-  setSeenId(me.id, 'feedback', newestFeedbackId);
-  showBadge('badge-feedback', 0);
-});
-
-
-setInterval(() => { loadAnnouncements(); loadFeedback(); loadBills(); }, 15000);
   document.getElementById('logout-btn').addEventListener('click', logout);
-  document.getElementById('open-expense').addEventListener('click', () => openExpenseDialog(null));
   document.getElementById('open-budget').addEventListener('click', openBudgetDialog);
   document.getElementById('edit-targets').addEventListener('click', openBudgetDialog);
   document.getElementById('export-csv').addEventListener('click', exportCSV);
   document.getElementById('search').addEventListener('input', renderExpenses);
   document.getElementById('expense-form').addEventListener('submit', saveExpense);
+  document.getElementById('expense-category').addEventListener('change', (e) => fillExpenseTypes(e.target.value, ''));
+  document.getElementById('expense-cancel').addEventListener('click', resetExpenseForm);
+  document.getElementById('payment-form').addEventListener('submit', addSchedule);
+  document.getElementById('prev-month').addEventListener('click', () => changeMonth(-1));
+  document.getElementById('next-month').addEventListener('click', () => changeMonth(1));
   document.getElementById('budget-form').addEventListener('submit', saveBudget);
   document.getElementById('feedback-form').addEventListener('submit', sendFeedback);
   document.getElementById('budget-dialog').addEventListener('input', updateTargetTotal);
@@ -354,8 +521,11 @@ setInterval(() => { loadAnnouncements(); loadFeedback(); loadBills(); }, 15000);
     const button = event.target.closest('[data-action]');
     if (!button) return;
     const id = Number(button.dataset.id);
-    if (button.dataset.action === 'edit-expense') openExpenseDialog(expenses.find((e) => e.id === id));
-    if (button.dataset.action === 'delete-expense') deleteExpense(id);
+    const action = button.dataset.action;
+    if (action === 'edit-expense') startEditExpense(id);
+    if (action === 'delete-expense') deleteExpense(id);
+    if (action === 'toggle-schedule-paid') toggleSchedulePaid(id);
+    if (action === 'delete-schedule') deleteSchedule(id);
   });
 }
 

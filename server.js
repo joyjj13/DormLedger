@@ -18,17 +18,20 @@ app.use(express.json());                                          // lets us rea
 // ---------- Web pages ----------
 // Everything lives in ONE folder, so we must NOT serve the whole folder
 // (that would expose the database and the server code).
-// Instead we list the exact files the browser is allowed to download.
-const PUBLIC_FILES = [
-  'index.html', 'login.html', 'signup.html', 'student.html', 'landlord.html', // pages
-  'style.css',                                                               // design
-  'api.js', 'frontend-auth.js', 'charts.js', 'student.js', 'landlord.js',    // browser JavaScript
-  'chart.umd.js',                                                            // Chart.js library (works offline)
-];
+// Instead we only allow the files the browser needs (pages, design, pictures, browser scripts).
+// Browser JavaScript files (we list them one by one, because the server's own .js files must stay private)
+const BROWSER_SCRIPTS = ['api.js', 'frontend-auth.js', 'charts.js', 'student.js', 'landlord.js', 'chart.umd.js'];
+// Pages, designs and pictures are allowed by file type, so your logo/brand images and
+// extra .css files work without editing this list.
+const PUBLIC_TYPES = ['.html', '.css', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.ico', '.woff', '.woff2'];
+
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/:file', (req, res, next) => {
-  if (!PUBLIC_FILES.includes(req.params.file)) return next(); // not allowed -> falls through to 404
-  res.sendFile(path.join(__dirname, req.params.file));
+  const file = req.params.file;
+  if (file !== path.basename(file)) return next();                       // no sneaky "../" paths
+  const allowed = BROWSER_SCRIPTS.includes(file) || PUBLIC_TYPES.includes(path.extname(file).toLowerCase());
+  if (!allowed) return next();                                           // not allowed -> falls through to 404
+  res.sendFile(path.join(__dirname, file), (err) => { if (err) next(); }); // missing file -> 404 page
 });
 
 // ---------- API routes (each file handles one topic) ----------
@@ -40,6 +43,7 @@ app.use('/api/students', require('./route-students'));
 app.use('/api/announcements', require('./route-announcements'));
 app.use('/api/contact', require('./route-contact'));
 app.use('/api/feedback', require('./route-feedback'));
+app.use('/api/schedule', require('./route-schedule'));
 app.use('/api/reports', require('./route-reports'));
 
 // Any other /api address does not exist

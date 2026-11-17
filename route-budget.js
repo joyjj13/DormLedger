@@ -16,7 +16,7 @@ router.get('/', (req, res) => {
   const rows = db.prepare('SELECT category, amount FROM budget_targets WHERE student_id = ?').all(req.user.id);
   const targets = {};
   EXPENSE_CATEGORIES.forEach((c) => (targets[c] = 0)); // start every category at 0
-  rows.forEach((r) => (targets[r.category] = r.amount));
+  rows.forEach((r) => { if (r.category in targets) targets[r.category] = r.amount; });
   res.json({ allowance: req.user.monthly_allowance, targets });
 });
 

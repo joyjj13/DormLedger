@@ -21,12 +21,13 @@
         <div class="nav-title">MY BUDGET</div>
         <a class="nav-link" href="#s-dashboard">📊 Dashboard</a>
         <a class="nav-link" href="#s-budget">🎯 Budget vs Actual</a>
-        <a class="nav-link" href="#s-expenses">🧾 Expense Ledger</a>
+        <a class="nav-link" href="#s-expenses">🧾 Expenses</a>
+        <a class="nav-link" href="#s-calendar">📅 Calendar</a>
         <div class="nav-title">MY DORM</div>
-      <a class="nav-link" href="#s-announcements">📢 Announcements <span class="nav-badge" id="badge-announce" style="display:none">0</span></a>
-        <a class="nav-link" href="#s-bills">📄 My Bills <span class="nav-badge" id="badge-bills" style="display:none">0</span></a>
+        <a class="nav-link" href="#s-announcements">📢 Announcements <span class="nav-badge" id="badge-announce">0</span></a>
+        <a class="nav-link" href="#s-bills">📄 My Bills</a>
         <a class="nav-link" href="#s-contact">📞 Landlord Contact</a>
-        <a class="nav-link" href="#s-feedback">💬 Feedback Wall <span class="nav-badge" id="badge-feedback" style="display:none">0</span></a>
+        <a class="nav-link" href="#s-feedback">💬 Feedback Wall</a>
       </div>
       <div class="sidebar-user">
         <div>
@@ -46,7 +47,7 @@
         </div>
         <div class="buttons">
           <button class="btn" id="open-budget">💰 Allowance</button>
-          <button class="btn btn-primary" id="open-expense">+ Log expense</button>
+          <a class="btn btn-primary" href="#s-expenses">+ Log expense</a>
         </div>
       </header>
 
@@ -76,16 +77,115 @@
         <div class="chart-box short"><canvas id="chart-trend"></canvas></div>
       </section>
 
-      <!-- Expense table -->
-      <section id="s-expenses" class="section card">
-        <div class="card-head">
-          <h2>Expense ledger</h2>
-          <div class="toolbar">
-            <input type="search" id="search" placeholder="Search expenses...">
-            <button class="btn" id="export-csv">⬇ Export CSV</button>
+      <!-- ============ EXPENSES PAGE ============ -->
+      <section id="s-expenses" class="section">
+        <div class="section-head">
+          <p class="welcome">SPENDING TRACKER</p>
+          <h2>My Expenses</h2>
+          <p class="muted">Record and monitor your daily expenses.</p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:24px">
+          <!-- Add / edit an expense -->
+          <div class="card">
+            <div class="card-head"><h2 id="expense-form-title">Add an Expense</h2></div>
+            <form id="expense-form">
+              <div class="field">
+                <label for="expense-category">Category</label>
+                <select id="expense-category" required></select>
+              </div>
+              <div class="field">
+                <label for="expense-name">Expense Type</label>
+                <select id="expense-name" required></select>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="expense-amount">Amount (₱)</label>
+                  <input type="number" id="expense-amount" placeholder="e.g. 100" min="0.01" step="0.01" required>
+                </div>
+                <div class="field">
+                  <label for="expense-date">Date</label>
+                  <input type="date" id="expense-date" required>
+                </div>
+              </div>
+              <div style="display:flex; gap:10px">
+                <button type="submit" class="btn btn-primary" id="expense-submit">Add Expense</button>
+                <button type="button" class="btn hidden" id="expense-cancel">Cancel edit</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Recent expenses -->
+          <div class="card">
+            <div class="card-head">
+              <h2>Recent Expenses</h2>
+              <div class="toolbar">
+                <input type="search" id="search" placeholder="Search...">
+                <button class="btn" id="export-csv">⬇ CSV</button>
+              </div>
+            </div>
+            <p class="muted" style="margin-bottom:12px">Your latest spending records will appear here.</p>
+            <div id="expense-list" class="expense-list"></div>
           </div>
         </div>
-        <div class="table-wrap" id="expense-table"></div>
+
+        <!-- Budget alert and forecast -->
+        <div class="card">
+          <h2 style="font-size:17px">Budget Alert</h2>
+          <p id="alert" class="muted" style="margin-top:6px">You're all set! Start recording your expenses.</p>
+          <hr>
+          <h2 style="font-size:17px">Money Forecast</h2>
+          <p id="forecast" class="muted" style="margin-top:6px">Add expenses to see your spending forecast.</p>
+        </div>
+      </section>
+
+      <!-- ============ CALENDAR PAGE ============ -->
+      <section id="s-calendar" class="section">
+        <div class="section-head">
+          <p class="welcome">PAYMENT SCHEDULE</p>
+          <h2>Payment Calendar</h2>
+          <p class="muted">Monitor your rent and monthly bill due dates.</p>
+        </div>
+
+        <div class="card" style="margin-bottom:24px">
+          <div class="calendar-controls">
+            <button type="button" class="btn btn-small" id="prev-month">‹ Previous</button>
+            <h2 id="calendar-month" style="font-size:18px"></h2>
+            <button type="button" class="btn btn-small" id="next-month">Next ›</button>
+          </div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+          <p class="muted legend">🟠 Upcoming payment &nbsp; 🟢 Paid &nbsp; 🔴 Overdue</p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0">
+          <!-- Add a payment schedule -->
+          <div class="card">
+            <div class="card-head"><h2>Add Payment Schedule</h2></div>
+            <form id="payment-form">
+              <div class="field">
+                <label for="payment-name">Payment Type</label>
+                <select id="payment-name" required></select>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="payment-amount">Amount (₱)</label>
+                  <input type="number" id="payment-amount" placeholder="Enter amount" min="0.01" step="0.01" required>
+                </div>
+                <div class="field">
+                  <label for="payment-date">Due Date</label>
+                  <input type="date" id="payment-date" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Add Payment Schedule</button>
+            </form>
+          </div>
+
+          <!-- Payments of the month shown in the calendar -->
+          <div class="card">
+            <div class="card-head"><h2>Payments this month</h2></div>
+            <div class="table-wrap" id="calendar-list"></div>
+          </div>
+        </div>
       </section>
 
       <section class="grid-2">
@@ -123,24 +223,6 @@
       </section>
     </main>
   </div>
-
-  <!-- ===== POP-UP: add / edit expense ===== -->
-  <dialog id="expense-dialog">
-    <h2 id="expense-dialog-title">Log expense</h2>
-    <form id="expense-form">
-      <input type="hidden" id="exp-id">
-      <div class="field"><label for="exp-name">Expense name</label><input type="text" id="exp-name" maxlength="120" required></div>
-      <div class="form-grid">
-        <div class="field"><label for="exp-amount">Amount (₱)</label><input type="number" id="exp-amount" step="0.01" min="0.01" required></div>
-        <div class="field"><label for="exp-date">Date</label><input type="date" id="exp-date" required></div>
-      </div>
-      <div class="field"><label for="exp-category">Category</label><select id="exp-category"></select></div>
-      <div class="dialog-buttons">
-        <button type="button" class="btn" data-close="expense-dialog">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save</button>
-      </div>
-    </form>
-  </dialog>
 
   <!-- ===== POP-UP: allowance and budget targets ===== -->
   <dialog id="budget-dialog">

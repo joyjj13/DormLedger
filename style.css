@@ -13,7 +13,7 @@
 
 /* ---------- 1. COLORS AND BASIC SETTINGS ---------- */
 :root {
-  --bg: #19243d;
+  --bg: #e3e5e8;
   --card: #fcfcfc;
   --card-soft: #d2d6df;
   --border: #3f517b;
@@ -32,8 +32,8 @@
 
 body {
   background: var(--bg);
-  background-image: radial-gradient(circle at 10% 8%, rgba(0, 0, 0, 0.12), transparent 40%),
-                    radial-gradient(circle at 90% 92%, rgba(90, 169, 240, 0.12), transparent 42%);
+  background-image: radial-gradient(circle at 10% 8%, rgba(196, 190, 190, 0.12), transparent 40%),
+                    radial-gradient(circle at 90% 92%, rgba(226, 229, 232, 0.12), transparent 42%);
   background-attachment: fixed;
   color: var(--text);
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
@@ -258,4 +258,54 @@ dialog h2 { margin-bottom: 16px; font-size: 18px; }
   .kpi .value { font-size: 22px; }
   .hero h1 { font-size: 28px; }
   .landing-nav { margin-bottom: 40px; }
+}
+
+
+/* ---------- EXPENSES PAGE AND CALENDAR PAGE ---------- */
+.section-head { margin-bottom: 14px; }
+.section-head .welcome { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--primary); }
+.section-head h2 { font-size: 22px; }
+hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+/* Recent expenses list */
+.expense-list { max-height: 440px; overflow-y: auto; }
+.expense-item {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 8px;
+  background: var(--card-soft); border: 1px solid var(--border); border-radius: 12px;
+}
+.expense-info { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; }
+.expense-info .muted { font-size: 12px; }
+.expense-amount { font-weight: 800; white-space: nowrap; }
+.expense-buttons { display: flex; gap: 6px; }
+
+/* Calendar */
+.calendar-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal-head { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; text-transform: uppercase; }
+.cal-day {
+  min-height: 80px; padding: 6px; display: flex; flex-direction: column; gap: 3px; overflow: hidden;
+  background: var(--card-soft); border: 1px solid var(--border); border-radius: 10px;
+}
+.cal-day.blank { background: transparent; border-color: transparent; }
+.cal-day.today { border-color: var(--primary); }
+.cal-num { font-size: 12px; font-weight: 700; color: var(--muted); }
+.cal-day.today .cal-num { color: var(--primary); }
+.cal-dot { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-dot.upcoming { background: rgba(242, 184, 75, 0.2); color: var(--yellow); }
+.cal-dot.paid { background: rgba(79, 217, 143, 0.2); color: var(--green); }
+.cal-dot.overdue { background: rgba(240, 103, 79, 0.2); color: var(--red); }
+.legend { margin-top: 14px; font-size: 13px; }
+
+.grid-2 > *, .grid-chart > * { min-width: 0; }   /* lets cards shrink on phones */
+
+/* Expenses + Calendar on phones: smaller calendar cells (names become small dots) */
+@media (max-width: 520px) {
+  .expense-item { flex-wrap: wrap; }
+  .expense-buttons { width: 100%; justify-content: flex-end; }
+  .calendar-grid { gap: 3px; }
+  .cal-day { min-height: 46px; padding: 3px; }
+  .cal-dot { font-size: 0; width: 9px; height: 9px; padding: 0; border-radius: 50%; }
+  .cal-dot.upcoming { background: var(--yellow); }
+  .cal-dot.paid { background: var(--green); }
+  .cal-dot.overdue { background: var(--red); }
 }
