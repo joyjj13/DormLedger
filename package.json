@@ -4,9 +4,10 @@
   "description": "DormLedge - Student Allowance & Landlord Portal (IT 314 Final Project)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "seed": "node seed.js"
-  },
+  "start": "node server.js",
+  "dev": "node --watch server.js",
+  "seed": "node seed.js"
+},
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "express": "^4.21.1",
