@@ -12,21 +12,28 @@
    ============================================================ */
 
 /* ---------- 1. COLORS AND BASIC SETTINGS ---------- */
+
 :root {
-  --bg: #e3e5e8;
-  --card: #fcfcfc;
-  --card-soft: #d2d6df;
-  --border: #3f517b;
-  --text: #010409;
-  --muted: #030a02;
-  --primary: #5aab4b;      /* teal */
-  --primary-dark: #000000;
-  --blue: #bac1c7;
-  --yellow: #f2b84b;
-  --red: #e4e4e4;
-  --green: #130202;
-  --radius: 14px;
+  /* WARM MOCHA COLOR PALETTE */
+  --bg: #F5EFE8;
+  --card: #FFFCF8;
+  --card-soft: #EDE2D6;
+  --border: #D8C5B3;
+
+  --text: #49372C;
+  --muted: #806B5A;
+
+  --primary: #A77B5A;
+  --primary-dark: #FFFFFF;
+
+  --blue: #A68B78;
+  --yellow: #C69A54;
+  --red: #B87568;
+  --green: #71816A;
+
+  --radius: 16px;
 }
+
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -308,4 +315,182 @@ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
   .cal-dot.upcoming { background: var(--yellow); }
   .cal-dot.paid { background: var(--green); }
   .cal-dot.overdue { background: var(--red); }
+}
+
+/* =========================================
+   DORMLEDGE - WARM MOCHA AESTHETIC THEME
+========================================= */
+
+body {
+    background-color: var(--bg);
+    background-image:
+        radial-gradient(circle at 10% 10%, rgba(181, 139, 106, 0.10), transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(231, 216, 200, 0.35), transparent 45%);
+    color: var(--text);
+}
+
+/* CARDS */
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(73, 55, 44, 0.06);
+}
+
+/* SIDEBAR */
+.sidebar {
+    background: #49372C;
+    border-right: 1px solid #604B3B;
+}
+
+.sidebar .brand,
+.sidebar .sidebar-user .name {
+    color: #FFF9F2;
+}
+
+.nav-title {
+    color: #C8B4A2;
+}
+
+.nav-link {
+    color: #E9DED3;
+    transition: 0.2s ease;
+}
+
+.nav-link:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: #FFFFFF;
+}
+
+.nav-badge {
+    background: #C6A184;
+    color: #49372C;
+}
+
+/* BUTTONS */
+.btn {
+    border-radius: 11px;
+    transition: all 0.2s ease;
+}
+
+.btn:hover {
+    background: #806047;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+.btn-primary {
+    background: #A77B5A;
+    color: #FFFFFF;
+    border-color: #A77B5A;
+    box-shadow: 0 5px 14px rgba(167, 123, 90, 0.20);
+}
+
+.btn-primary:hover {
+    background: #8B6248;
+    border-color: #8B6248;
+    color: #FFFFFF;
+}
+
+/* INPUTS AND DROPDOWNS */
+input,
+select,
+textarea {
+    background: #FFFCF8;
+    border: 1px solid #D8C5B3;
+    color: #49372C;
+    border-radius: 11px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid #B58B6A;
+    border-color: #A77B5A;
+}
+
+/* LABELS */
+label {
+    color: #604B3B;
+}
+
+/* AUTHENTICATION PAGES */
+.auth-box {
+    background: #FFFCF8;
+    border: 1px solid #E4D5C7;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 10px 35px rgba(73, 55, 44, 0.08);
+}
+
+.role-btn {
+    border-color: #D8C5B3;
+    color: #806B5A;
+}
+
+.role-btn.active {
+    background: #EDE2D6;
+    border-color: #A77B5A;
+    color: #49372C;
+}
+
+/* TABLES */
+th {
+    color: #806B5A;
+    border-bottom-color: #D8C5B3;
+}
+
+td {
+    border-bottom-color: #EDE2D6;
+}
+
+/* LISTS */
+.list-item,
+.expense-item,
+.contact-row,
+.feedback-form {
+    background: #F5EFE8;
+    border-color: #E1D1C2;
+}
+
+/* STATUS COLORS */
+.pill.paid {
+    background: #E4EBDD;
+    color: #526747;
+}
+
+.pill.unpaid {
+    background: #F5EBD8;
+    color: #94703D;
+}
+
+.pill.overdue {
+    background: #F2DFDA;
+    color: #A45F53;
+}
+
+/* DIALOGS */
+dialog {
+    background: #FFFCF8;
+    border-color: #D8C5B3;
+    border-radius: 18px;
+}
+
+dialog::backdrop {
+    background: rgba(45, 32, 24, 0.45);
+}
+
+/* SMOOTH TRANSITIONS */
+.card,
+.btn,
+.nav-link,
+.role-btn {
+    transition: all 0.2s ease;
+}
+
+/* RESPONSIVE AUTHENTICATION */
+@media (max-width: 520px) {
+    .auth-box {
+        padding: 20px;
+    }
 }
