@@ -1,111 +1,311 @@
+
 <!DOCTYPE html>
 <!-- ============================================================
-     index.html - the LANDING PAGE (first page visitors see)
-     REQUIREMENT: HTML - semantic structure, responsive meta tag
+     index.html - DormLedge Landing Page
      ============================================================ -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DormLedge - Student Allowance &amp; Landlord Portal</title>
-  <link rel="icon" href="logo.png">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="landing.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DormLedge - Student Allowance &amp; Landlord Portal</title>
+
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="landing.css">
+
+<style>
+/* =====================================
+   FLOATING EMOJI BACKGROUND
+===================================== */
+
+#floating-emojis {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+#floating-emojis span {
+    position: absolute;
+    bottom: -80px;
+    white-space: nowrap;
+    user-select: none;
+    opacity: 0;
+    animation: floatingEmoji linear infinite;
+}
+
+@keyframes floatingEmoji {
+    0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        opacity: 0;
+    }
+
+    15% {
+        opacity: 0.38;
+    }
+
+    85% {
+        opacity: 0.38;
+    }
+
+    100% {
+        transform: translate3d(var(--drift), -115vh, 0) rotate(25deg);
+        opacity: 0;
+    }
+}
+
+/* Keep the website content above the decorations */
+.lp-top,
+.lp-footer {
+    position: relative;
+    z-index: 1;
+}
+
+/* Accessibility: reduce animation if preferred */
+@media (prefers-reduced-motion: reduce) {
+    #floating-emojis {
+        display: none;
+    }
+}
+</style>
 </head>
+
 <body class="lp">
 
-  <!-- TOP AREA: the photo is the background of this whole block -->
-  <div class="lp-top">
-    <!-- BRAND PICTURE (sits on the right, fades into the page) -->
-<img src="brand.jpg" alt="DormLedge - Smarter money. Better days." class="lp-hero-art">
+<!-- FLOATING EMOJI CONTAINER -->
+<div id="floating-emojis" aria-hidden="true"></div>
 
-    <!-- 1. NAV BAR -->
+<!-- TOP AREA -->
+<div class="lp-top">
+
+    <!-- BRAND PICTURE -->
+    <img
+        src="brand.jpg"
+        alt="DormLedge - Smarter money. Better days."
+        class="lp-hero-art"
+    >
+
+    <!-- NAVIGATION BAR -->
     <header class="lp-nav">
-      <a href="index.html" class="lp-brand"><img src="logo.png" alt="DormLedge logo"><b>Dorm<em>Ledge</em></b></a>
-      <div class="lp-actions">
-        <a href="login.html" class="lp-btn">Log in</a>
-        <a href="signup.html" class="lp-btn lp-btn-blue">Get started</a>
-      </div>
+
+        <a href="index.html" class="lp-brand">
+            <img src="logo.png" alt="DormLedge logo">
+            <b>Dorm<em>Ledge</em></b>
+        </a>
+
+        <div class="lp-actions">
+            <a href="login.html" class="lp-btn">Log in</a>
+            <a href="signup.html" class="lp-btn lp-btn-blue">Get started</a>
+        </div>
+
     </header>
 
     <main>
-      <!-- 2. HEADLINE -->
-      <section class="lp-intro">
-        <h1>Better living.<br><span>Clearer money.</span></h1>
-        <p>Built for students. Trusted by landlords.</p>
-      </section>
 
-      <!-- 3. TWO CARDS SIDE BY SIDE -->
-      <section class="lp-cards">
+        <!-- HEADLINE -->
+        <section class="lp-intro">
+            <h1>Better living.<br><span>Clearer money.</span></h1>
+            <p>Built for students. Trusted by landlords.</p>
+        </section>
 
-        <!-- Card 1: Students -->
-        <div class="lp-card">
-          <h3>👤 For Students</h3>
-          <h2>Track. Split. Stay on top.</h2>
-          <p>All your housing money in one place.</p>
-          <ul>
-            <li>Track rent &amp; bills</li>
-            <li>Split expenses</li>
-            <li>Get reminders</li>
-          </ul>
-          <div class="lp-dash">
-            <div class="lp-dash-head"><span>Student Dashboard</span></div>
-            <div class="lp-dash-body">
-              <small>This month</small>
-              <b class="lp-money">₱1,250.00</b>
-              <small>Total balance</small>
-              <div class="lp-stats">
-                <div><small>Rent</small><b>₱780</b></div>
-                <div><small>Bills</small><b>₱120</b></div>
-                <div><small>Savings</small><b>₱380</b></div>
-              </div>
-              <div class="lp-line-row"><span>Next payment</span><b>Due in 5 days</b></div>
+        <!-- STUDENT AND LANDLORD CARDS -->
+        <section class="lp-cards">
+
+            <!-- STUDENT CARD -->
+            <div class="lp-card">
+
+                <h3>👤 For Students</h3>
+                <h2>Track. Split. Stay on top.</h2>
+                <p>All your housing money in one place.</p>
+
+                <ul>
+                    <li>Track rent &amp; bills</li>
+                    <li>Split expenses</li>
+                    <li>Get reminders</li>
+                </ul>
+
+                <div class="lp-dash">
+
+                    <div class="lp-dash-head">
+                        <span>Student Dashboard</span>
+                    </div>
+
+                    <div class="lp-dash-body">
+
+                        <small>This month</small>
+                        <b class="lp-money">₱1,250.00</b>
+                        <small>Total balance</small>
+
+                        <div class="lp-stats">
+                            <div>
+                                <small>Rent</small>
+                                <b>₱780</b>
+                            </div>
+
+                            <div>
+                                <small>Bills</small>
+                                <b>₱120</b>
+                            </div>
+
+                            <div>
+                                <small>Savings</small>
+                                <b>₱380</b>
+                            </div>
+                        </div>
+
+                        <div class="lp-line-row">
+                            <span>Next payment</span>
+                            <b>Due in 5 days</b>
+                        </div>
+
+                    </div>
+                </div>
             </div>
-          </div>
-        </div>
 
-        <!-- Card 2: Landlords (sits a little lower) -->
-        <div class="lp-card lp-card-low">
-          <h3>🏢 For Landlords</h3>
-          <h2>Manage. Collect. Grow.</h2>
-          <p>Everything you need, in one dashboard.</p>
-          <div class="lp-dash">
-            <div class="lp-dash-head"><span>Dashboard Landlord</span></div>
-            <div class="lp-dash-body">
-              <div class="lp-stats">
-                <div><small>Properties</small><b>12</b></div>
-                <div><small>Tenants</small><b>46</b></div>
-                <div><small>Collected</small><b>₱24,600</b></div>
-              </div>
-              <div class="lp-line-row"><span>This month</span><b class="lp-green">On track</b></div>
-              <div class="lp-line-row"><span>Rent collection</span><b>98% on time</b></div>
+            <!-- LANDLORD CARD -->
+            <div class="lp-card lp-card-low">
+
+                <h3>🏢 For Landlords</h3>
+                <h2>Manage. Collect. Grow.</h2>
+                <p>Everything you need, in one dashboard.</p>
+
+                <div class="lp-dash">
+
+                    <div class="lp-dash-head">
+                        <span>Dashboard Landlord</span>
+                    </div>
+
+                    <div class="lp-dash-body">
+
+                        <div class="lp-stats">
+
+                            <div>
+                                <small>Properties</small>
+                                <b>12</b>
+                            </div>
+
+                            <div>
+                                <small>Tenants</small>
+                                <b>46</b>
+                            </div>
+
+                            <div>
+                                <small>Collected</small>
+                                <b>₱24,600</b>
+                            </div>
+
+                        </div>
+
+                        <div class="lp-line-row">
+                            <span>This month</span>
+                            <b class="lp-green">On track</b>
+                        </div>
+
+                        <div class="lp-line-row">
+                            <span>Rent collection</span>
+                            <b>98% on time</b>
+                        </div>
+
+                    </div>
+                </div>
             </div>
-          </div>
-        </div>
 
-      </section>
+        </section>
 
-      <!-- 4. CENTER MESSAGE + 4 ICONS -->
-      <section class="lp-bottom">
-        <h2>One platform. Better outcomes.</h2>
-        <p>Less stress. More clarity. Stronger communities.</p>
-        <div class="lp-perks">
-          <div><span>🛡️</span>Secure &amp; Private</div>
-          <div><span>🔔</span>Smart Reminders</div>
-          <div><span>📊</span>Clear Insights</div>
-          <div><span>🤝</span>Built on Trust</div>
-        </div>
-      </section>
+        <!-- BOTTOM MESSAGE -->
+        <section class="lp-bottom">
+
+            <h2>One platform. Better outcomes.</h2>
+            <p>Less stress. More clarity. Stronger communities.</p>
+
+            <div class="lp-perks">
+
+                <div><span>🛡️</span>Secure &amp; Private</div>
+                <div><span>🔔</span>Smart Reminders</div>
+                <div><span>📊</span>Clear Insights</div>
+                <div><span>🤝</span>Built on Trust</div>
+
+            </div>
+        </section>
+
     </main>
+</div>
 
-  </div>
+<!-- FOOTER -->
+<footer class="lp-footer">
 
-  <!-- 5. DARK FOOTER -->
-  <footer class="lp-footer">
-    <div><b>DormLedge</b><br><small>Housing made easier.</small></div>
-    <div class="lp-footer-links">
-      <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Security</a><a href="#">Contact</a>
+    <div>
+        <b>DormLedge</b><br>
+        <small>Housing made easier.</small>
     </div>
-  </footer>
+
+    <div class="lp-footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Security</a>
+        <a href="#">Contact</a>
+    </div>
+
+</footer>
+
+<!-- FLOATING EMOJI ANIMATION -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const emojiList = [
+        "🍄",
+        "🦋",
+        "🌸",
+        "💗",
+        "(˶ˆᗜˆ˵)",
+        "🫠",
+        "🍃",
+        "🌙",
+        "🪞",
+        "🪷",
+        "🌸",
+        "🫶🏻",
+        "♡",
+        "⸜(｡˃ ᵕ ˂ )⸝♡",
+        "(╥﹏╥)"
+    ];
+
+    const container = document.getElementById("floating-emojis");
+
+    if (!container) return;
+
+    for (let i = 0; i < 24; i++) {
+
+        const emoji = document.createElement("span");
+
+        emoji.textContent =
+            emojiList[Math.floor(Math.random() * emojiList.length)];
+
+        emoji.style.left = Math.random() * 100 + "%";
+
+        emoji.style.animationDuration =
+            (15 + Math.random() * 15) + "s";
+
+        emoji.style.animationDelay =
+            (-Math.random() * 30) + "s";
+
+        emoji.style.fontSize =
+            (16 + Math.random() * 13) + "px";
+
+        emoji.style.setProperty(
+            "--drift",
+            (Math.random() * 120 - 60) + "px"
+        );
+
+        container.appendChild(emoji);
+    }
+
+});
+</script>
+
 </body>
 </html>
