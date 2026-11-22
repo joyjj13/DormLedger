@@ -67,27 +67,19 @@ async function loadDashboard() {
   } catch (err) { toast(err.message, 'error'); }
 }
 
-// The colored message at the top: "On track", "Watch your spending", etc.
+// The colored status at the top: "On track", "Watch your spending", etc.
+// (The Budget Alert and Money Forecast text below it is filled in by renderAlert.)
 function renderBanner(r) {
-  let color, title, message;
-  if (r.allowance <= 0) {
-    color = 'blue'; title = 'Set your monthly allowance';
-    message = 'Add your allowance and budget targets to unlock forecasts.';
-  } else if (r.forecast > r.allowance) {
-    color = 'red'; title = 'Over budget pace';
-    message = `At this rate you'll spend ${peso(r.forecast)} — ${peso(r.forecast - r.allowance)} over your allowance.`;
-  } else if (r.spentPct > 75) {
-    color = 'yellow'; title = 'Watch your spending';
-    message = `You've used ${r.spentPct.toFixed(0)}% of your allowance.`;
-  } else {
-    color = 'green'; title = 'On track';
-    message = `Forecast ${peso(r.forecast)} of ${peso(r.allowance)} this month.`;
-  }
-  const banner = document.getElementById('banner');
-  banner.className = 'card banner ' + color;
-  banner.innerHTML = `<div class="title">${title}</div><div class="muted">${message}</div>`;
-}
+  let color, title;
+  if (r.allowance <= 0) { color = 'blue'; title = 'Set your monthly allowance'; }
+  else if (r.spentPct >= 100) { color = 'red'; title = 'Over budget'; }
+  else if (r.forecast > r.allowance) { color = 'red'; title = 'Over budget pace'; }
+  else if (r.spentPct >= 75) { color = 'yellow'; title = 'Watch your spending'; }
+  else { color = 'green'; title = 'On track'; }
 
+  document.getElementById('banner').className = 'card banner ' + color;
+  document.getElementById('banner-title').textContent = title;
+}
 // The six number cards
 function renderKpis(r) {
   const cards = [
@@ -222,11 +214,13 @@ function renderAlert(r) {
   if (r.allowance <= 0) {
     alertBox.textContent = 'Set your monthly allowance (use the Allowance button) to get budget alerts.';
   } else if (r.spentPct >= 100) {
-    alertBox.textContent = `⚠️ You are over your allowance by ${peso(r.spent - r.allowance)}. Try to pause Wants this month.`;
+    alertBox.textContent = `You are over your allowance by ${peso(r.spent - r.allowance)}. Try to pause Wants this month.`;
+  } else if (r.forecast > r.allowance) {
+    alertBox.textContent = `You have used ${r.spentPct.toFixed(0)}% of your allowance, but at this pace you will go over it.`;
   } else if (r.spentPct >= 75) {
-    alertBox.textContent = `⚠️ You have used ${r.spentPct.toFixed(0)}% of your allowance. Only ${peso(r.remaining)} is left.`;
+    alertBox.textContent = `You have used ${r.spentPct.toFixed(0)}% of your allowance. Only ${peso(r.remaining)} is left.`;
   } else if (r.spent > 0) {
-    alertBox.textContent = `✅ You are on track. You have used ${r.spentPct.toFixed(0)}% of your allowance.`;
+    alertBox.textContent = `You have used ${r.spentPct.toFixed(0)}% of your allowance.`;
   } else {
     alertBox.textContent = "You're all set! Start recording your expenses.";
   }

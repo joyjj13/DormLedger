@@ -494,6 +494,7 @@ dialog::backdrop {
         padding: 20px;
     }
 }
+
 /* FLOATING EMOJI BACKGROUND */
 #floating-emojis {
     position: fixed;
@@ -532,4 +533,12 @@ dialog::backdrop {
 body.lp > *:not(#floating-emojis) {
     position: relative;
     z-index: 1;
+}
+
+/* Logo on the dark sidebar */
+.sidebar .brand-logo {
+    width: 48px;
+    height: 48px;
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35))
+            drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
 }
