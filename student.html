@@ -16,7 +16,10 @@
 
     <!-- ===== SIDEBAR (becomes a top bar on phones) ===== -->
     <aside class="sidebar">
-      <a href="index.html" class="brand"><span class="brand-logo">🏠</span> DormLedge</a>
+      <a href="index.html" class="brand">
+        <img src="logo-light.png" alt="DormLedge logo" class="brand-logo">
+        <span>DormLedge</span>
+      </a>
       <div class="nav-groups">
         <div class="nav-title">MY BUDGET</div>
         <a class="nav-link" href="#s-dashboard">📊 Dashboard</a>
@@ -53,7 +56,13 @@
 
       <!-- Health message (On track / Watch your spending / Over budget) -->
       <section id="s-dashboard" class="section">
-        <div class="card banner" id="banner"></div>
+                <div class="card banner" id="banner">
+          <div class="title" id="banner-title" style="font-size:18px">On track</div>
+          <h3 style="font-size:15px; margin-top:12px">Budget Alert</h3>
+          <p id="alert" class="muted" style="margin-top:4px">You're all set! Start recording your expenses.</p>
+          <h3 style="font-size:15px; margin-top:12px">Money Forecast</h3>
+          <p id="forecast" class="muted" style="margin-top:4px">Add expenses to see your spending forecast.</p>
+        </div>
         <div class="kpi-grid" id="kpis"></div>
       </section>
 
@@ -127,15 +136,6 @@
             <p class="muted" style="margin-bottom:12px">Your latest spending records will appear here.</p>
             <div id="expense-list" class="expense-list"></div>
           </div>
-        </div>
-
-        <!-- Budget alert and forecast -->
-        <div class="card">
-          <h2 style="font-size:17px">Budget Alert</h2>
-          <p id="alert" class="muted" style="margin-top:6px">You're all set! Start recording your expenses.</p>
-          <hr>
-          <h2 style="font-size:17px">Money Forecast</h2>
-          <p id="forecast" class="muted" style="margin-top:6px">Add expenses to see your spending forecast.</p>
         </div>
       </section>
 
