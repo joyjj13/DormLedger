@@ -6,14 +6,14 @@
 // ============================================================
 const express = require('express');
 const db = require('./db');
-const { requireLogin, requireRole } = require('./middleware-auth');
+const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 
 const router = asyncRouter();
 router.use(requireLogin);
 
 router.get('/', async (req, res) => {
   const landlordId = req.user.role === 'landlord' ? req.user.id : req.user.landlord_id;
-  const card = db
+  const card = await db
     .prepare(`SELECT u.full_name AS landlord_name, u.dorm_name,
                      c.dorm_location, c.phone, c.gcash, c.facebook, c.office_location, c.consultation_hours
               FROM users u LEFT JOIN landlord_contacts c ON c.landlord_id = u.id

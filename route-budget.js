@@ -6,7 +6,7 @@
 // ============================================================
 const express = require('express');
 const db = require('./db');
-const { requireLogin, requireRole } = require('./middleware-auth');
+const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 const { EXPENSE_CATEGORIES } = require('./constants');
 
 const router = asyncRouter();

@@ -9,14 +9,14 @@
 // ============================================================
 const express = require('express');
 const db = require('./db');
-const { requireLogin, requireRole } = require('./middleware-auth');
+const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 
 const router = asyncRouter();
 router.use(requireLogin);
 
 // ---------- STUDENT ----------
 router.get('/mine', requireRole('student'), async (req, res) => {
-  const rows = db
+  const rows = await db
     .prepare(`SELECT id, rent, utilities, due_date, paid FROM bills
               WHERE student_id = ? ORDER BY due_date DESC`)
     .all(req.user.id);
@@ -26,7 +26,7 @@ router.get('/mine', requireRole('student'), async (req, res) => {
 // ---------- LANDLORD ----------
 router.get('/', requireRole('landlord'), async (req, res) => {
   // JOIN adds the student's name and room to every bill
-  const rows = db
+  const rows = await db
     .prepare(`SELECT b.id, b.rent, b.utilities, b.due_date, b.paid,
                      u.full_name AS student_name, u.room_number
               FROM bills b JOIN users u ON u.id = b.student_id
@@ -44,7 +44,7 @@ router.post('/', requireRole('landlord'), async (req, res) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(req.body.dueDate || '')) return res.status(400).json({ error: 'Choose a due date' });
 
   // The student must belong to THIS landlord's dorm
-  const student = db
+  const student = await db
     .prepare("SELECT id FROM users WHERE id = ? AND role = 'student' AND landlord_id = ?")
     .get(req.body.studentId, req.user.id);
   if (!student) return res.status(400).json({ error: 'Select a student from your dorm' });
@@ -57,7 +57,7 @@ router.post('/', requireRole('landlord'), async (req, res) => {
 router.patch('/:id/paid', requireRole('landlord'), async (req, res) => {
   const paid = req.body.paid ? 1 : 0;
   const paidAt = paid ? new Date().toISOString() : null;
-  const result = db
+  const result = await db
     .prepare('UPDATE bills SET paid = ?, paid_at = ? WHERE id = ? AND landlord_id = ?')
     .run(paid, paidAt, req.params.id, req.user.id);
   if (result.changes === 0) return res.status(404).json({ error: 'Bill not found' });

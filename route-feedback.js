@@ -6,7 +6,7 @@
 // ============================================================
 const express = require('express');
 const db = require('./db');
-const { requireLogin, requireRole } = require('./middleware-auth');
+const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 const { FEEDBACK_CATEGORIES } = require('./constants');
 
 const router = asyncRouter();
@@ -14,7 +14,7 @@ router.use(requireLogin);
 
 router.get('/', async (req, res) => {
   const landlordId = req.user.role === 'landlord' ? req.user.id : req.user.landlord_id;
-  const rows = db
+  const rows = await db
     .prepare(`SELECT f.id, f.rating, f.category, f.message, f.anonymous, f.created_at, f.student_id,
                      u.full_name, u.room_number
               FROM feedback f JOIN users u ON u.id = f.student_id

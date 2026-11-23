@@ -7,7 +7,7 @@
 // ============================================================
 const express = require('express');
 const db = require('./db');
-const { requireLogin, requireRole } = require('./middleware-auth');
+const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 const { ANNOUNCEMENT_TAGS } = require('./constants');
 
 const router = asyncRouter();
@@ -16,7 +16,7 @@ router.use(requireLogin);
 router.get('/', async (req, res) => {
   // A landlord sees their own; a student sees the ones from their landlord
   const landlordId = req.user.role === 'landlord' ? req.user.id : req.user.landlord_id;
-  const rows = db
+  const rows = await db
     .prepare('SELECT id, title, tag, content, created_at FROM announcements WHERE landlord_id = ? ORDER BY id DESC')
     .all(landlordId);
   res.json(rows);

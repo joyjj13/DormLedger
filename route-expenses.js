@@ -9,7 +9,7 @@
 // ============================================================
 const express = require('express');
 const db = require('./db');
-const { requireLogin, requireRole } = require('./middleware-auth');
+const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 const { EXPENSE_CATEGORIES } = require('./constants');
 
 const router = asyncRouter();
@@ -26,7 +26,7 @@ function validate(body) {
 
 // READ
 router.get('/', async (req, res) => {
-  const rows = db
+  const rows = await db
     .prepare(`SELECT id, name, amount, category, expense_date
               FROM expenses WHERE student_id = ?
               ORDER BY expense_date DESC, id DESC`)
@@ -48,7 +48,7 @@ router.post('/', async (req, res) => {
 router.put('/:id', async (req, res) => {
   const error = validate(req.body);
   if (error) return res.status(400).json({ error });
-  const result = db
+  const result = await db
     .prepare(`UPDATE expenses SET name = ?, amount = ?, category = ?, expense_date = ?
               WHERE id = ? AND student_id = ?`)
     .run(req.body.name.trim(), Number(req.body.amount), req.body.category, req.body.date, req.params.id, req.user.id);

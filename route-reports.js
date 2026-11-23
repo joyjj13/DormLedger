@@ -9,7 +9,7 @@
 // ============================================================
 const express = require('express');
 const db = require('./db');
-const { requireLogin, requireRole } = require('./middleware-auth');
+const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 const { EXPENSE_CATEGORIES, LEGACY_CATEGORIES } = require('./constants');
 
 const router = asyncRouter();
@@ -24,7 +24,7 @@ router.get('/student', requireRole('student'), async (req, res) => {
   const monthPrefix = `${year}-${String(month).padStart(2, '0')}`; // e.g. "2026-11"
 
   const allowance = req.user.monthly_allowance;
-  const expenses = db
+  const expenses = await db
     .prepare('SELECT amount, category, expense_date FROM expenses WHERE student_id = ? AND expense_date LIKE ?')
     .all(req.user.id, monthPrefix + '%');
 
@@ -91,7 +91,7 @@ router.get('/landlord', requireRole('landlord'), async (req, res) => {
   const peak = byTotal[0] || null;
   const lowest = byTotal[byTotal.length - 1] || null;
 
-  const students = db
+  const students = await db
     .prepare("SELECT moved_out FROM users WHERE role = 'student' AND landlord_id = ?")
     .all(req.user.id);
   const activeBoarders = students.filter((s) => !s.moved_out).length;

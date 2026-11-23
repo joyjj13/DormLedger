@@ -9,7 +9,7 @@
 // ============================================================
 const express = require('express');
 const db = require('./db');
-const { requireLogin, requireRole } = require('./middleware-auth');
+const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 const { PAYMENT_TYPES } = require('./constants');
 
 const router = asyncRouter();
@@ -17,7 +17,7 @@ router.use(requireLogin, requireRole('student')); // students-only
 
 // READ
 router.get('/', async (req, res) => {
-  const rows = db
+  const rows = await db
     .prepare('SELECT id, name, amount, due_date, paid FROM payment_schedules WHERE student_id = ? ORDER BY due_date, id')
     .all(req.user.id);
   res.json(rows);
@@ -39,7 +39,7 @@ router.post('/', async (req, res) => {
 router.patch('/:id/paid', async (req, res) => {
   const paid = req.body.paid ? 1 : 0;
   const paidAt = paid ? new Date().toISOString() : null;
-  const result = db
+  const result = await db
     .prepare('UPDATE payment_schedules SET paid = ?, paid_at = ? WHERE id = ? AND student_id = ?')
     .run(paid, paidAt, req.params.id, req.user.id);
   if (result.changes === 0) return res.status(404).json({ error: 'Payment not found' });

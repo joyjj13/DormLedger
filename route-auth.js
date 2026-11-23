@@ -10,7 +10,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const db = require('./db');
-const { makeToken, requireLogin } = require('./middleware-auth');
+const { makeToken, requireLogin, asyncRouter } = require('./middleware-auth');
 
 const router = asyncRouter();
 
@@ -30,7 +30,7 @@ function publicUser(u) {
 
 // List all dorms so a new student can choose theirs
 router.get('/dorms', async (req, res) => {
-  const dorms = db
+  const dorms = await db
     .prepare(`SELECT id, dorm_name, full_name AS landlord_name
               FROM users WHERE role = 'landlord' ORDER BY dorm_name`)
     .all();
@@ -58,7 +58,7 @@ router.post('/signup', async (req, res) => {
 
   if (role === 'landlord') {
     if (!dormName || !dormName.trim()) return res.status(400).json({ error: 'Please enter your dorm name' });
-    const result = db
+    const result = await db
       .prepare(`INSERT INTO users (role, full_name, email, password_hash, dorm_name)
                 VALUES ('landlord', ?, ?, ?, ?)`)
       .run(fullName.trim(), cleanEmail, hash, dormName.trim());
@@ -70,7 +70,7 @@ router.post('/signup', async (req, res) => {
     if (!room || !room.trim()) return res.status(400).json({ error: 'Please enter your room number' });
     const landlord = await db.prepare("SELECT id FROM users WHERE id = ? AND role = 'landlord'").get(landlordId);
     if (!landlord) return res.status(400).json({ error: 'That dorm does not exist' });
-    const result = db
+    const result = await db
       .prepare(`INSERT INTO users (role, full_name, email, password_hash, landlord_id, room_number)
                 VALUES ('student', ?, ?, ?, ?, ?)`)
       .run(fullName.trim(), cleanEmail, hash, landlord.id, room.trim());

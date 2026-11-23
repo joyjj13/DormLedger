@@ -7,13 +7,13 @@
 // ============================================================
 const express = require('express');
 const db = require('./db');
-const { requireLogin, requireRole } = require('./middleware-auth');
+const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 
 const router = asyncRouter();
 router.use(requireLogin, requireRole('landlord'));
 
 router.get('/', async (req, res) => {
-  const rows = db
+  const rows = await db
     .prepare(`SELECT id, full_name, email, room_number, moved_out FROM users
               WHERE role = 'student' AND landlord_id = ? ORDER BY room_number`)
     .all(req.user.id);
@@ -21,7 +21,7 @@ router.get('/', async (req, res) => {
 });
 
 router.patch('/:id/moved-out', async (req, res) => {
-  const result = db
+  const result = await db
     .prepare("UPDATE users SET moved_out = ? WHERE id = ? AND role = 'student' AND landlord_id = ?")
     .run(req.body.movedOut ? 1 : 0, req.params.id, req.user.id);
   if (result.changes === 0) return res.status(404).json({ error: 'Student not found in your dorm' });
@@ -29,7 +29,7 @@ router.patch('/:id/moved-out', async (req, res) => {
 });
 
 router.delete('/:id', async (req, res) => {
-  const student = db
+  const student = await db
     .prepare("SELECT id, moved_out FROM users WHERE id = ? AND role = 'student' AND landlord_id = ?")
     .get(req.params.id, req.user.id);
   if (!student) return res.status(404).json({ error: 'Student not found in your dorm' });
