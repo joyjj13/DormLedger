@@ -10,19 +10,19 @@
 //      to the backend and then reload the data.
 // ============================================================
 
-let me;                                   // the logged-in student
-let expenses = [];                        // all expenses from the server
+let me;                                   
+let expenses = [];                        
 let budget = { allowance: 0, targets: {} };
 let rating = 5;
-let newestAnnounceId = 0;                           // stars chosen in the feedback form
-let editingId = null;                     // expense being edited (null = adding a new one)
-let myBills = [];                         // bills from the landlord (shown on the calendar)
-let schedule = [];                        // payments the student scheduled
-let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1); // month shown in the calendar
+let newestAnnounceId = 0;                           
+let editingId = null;                    
+let myBills = [];                         
+let schedule = [];                      
+let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1); 
 
 // ---------- START ----------
 async function init() {
-  me = await requireLogin('student');     // go to login page if not logged in
+  me = await requireLogin('student');   
   if (!me) return;
 
   document.getElementById('user-name').textContent = me.full_name;
@@ -52,7 +52,7 @@ function refreshAll() {
 // ---------- DASHBOARD (KPIs, banner and charts) ----------
 async function loadDashboard() {
   try {
-    // Ask for the report and the budget at the same time
+   
     const [report, budgetData] = await Promise.all([
       api('GET', '/reports/student?today=' + todayISO()),
       api('GET', '/budget'),
@@ -67,8 +67,7 @@ async function loadDashboard() {
   } catch (err) { toast(err.message, 'error'); }
 }
 
-// The colored status at the top: "On track", "Watch your spending", etc.
-// (The Budget Alert and Money Forecast text below it is filled in by renderAlert.)
+
 function renderBanner(r) {
   let color, title;
   if (r.allowance <= 0) { color = 'blue'; title = 'Set your monthly allowance'; }
@@ -80,7 +79,7 @@ function renderBanner(r) {
   document.getElementById('banner').className = 'card banner ' + color;
   document.getElementById('banner-title').textContent = title;
 }
-// The six number cards
+// 6 number cards
 function renderKpis(r) {
   const cards = [
     ['Monthly allowance', peso(r.allowance), 'Tap Allowance to update', ''],
@@ -109,15 +108,15 @@ function fillOptions(selectId, list, placeholder, selected) {
   document.getElementById(selectId).innerHTML = `<option value="">${esc(placeholder)}</option>` + options.join('');
 }
 
-// When the student picks a Category, show the Expense Types that belong to it
+
 function fillExpenseTypes(category, selectedType) {
   const types = EXPENSE_TYPES[category] || [];
-  // An old expense may have a type that is not in the list - keep it so editing does not erase it
+ 
   if (selectedType && !types.includes(selectedType)) types.push(selectedType);
   fillOptions('expense-name', types, category ? 'Select expense type' : 'Select a category first', selectedType);
 }
 
-// Put the form back to "Add an Expense" mode
+
 function resetExpenseForm() {
   editingId = null;
   document.getElementById('expense-form').reset();
@@ -128,7 +127,7 @@ function resetExpenseForm() {
   document.getElementById('expense-cancel').classList.add('hidden');
 }
 
-// "Edit" button: load the expense into the same form
+
 function startEditExpense(id) {
   const expense = expenses.find((e) => e.id === id);
   if (!expense) return;
@@ -148,18 +147,19 @@ async function saveExpense(event) {
   event.preventDefault();
   const body = {
     category: document.getElementById('expense-category').value,
-    name: document.getElementById('expense-name').value,   // the Expense Type is saved as the name
+    name: document.getElementById('expense-name').value,   
     amount: document.getElementById('expense-amount').value,
     date: document.getElementById('expense-date').value,
   };
   try {
-    // editingId = null means a new expense (POST). Otherwise update the existing one (PUT).
+    
     if (editingId) await api('PUT', '/expenses/' + editingId, body);
     else await api('POST', '/expenses', body);
     toast(editingId ? 'Expense updated' : 'Expense added');
     resetExpenseForm();
     loadExpenses();
-    loadDashboard(); // numbers, charts, alert and forecast change too
+    loadDashboard(); 
+    
   } catch (err) { toast(err.message, 'error'); }
 }
 
@@ -175,7 +175,8 @@ async function deleteExpense(id) {
   } catch (err) { toast(err.message, 'error'); }
 }
 
-// Expenses that match what the student typed in the search box
+
+
 function filteredExpenses() {
   const text = document.getElementById('search').value.toLowerCase();
   return expenses.filter((e) => `${e.name} ${normalizeCategory(e.category)} ${e.expense_date}`.toLowerCase().includes(text));
@@ -206,7 +207,8 @@ function renderExpenses() {
   }).join('');
 }
 
-// Budget Alert and Money Forecast (uses the numbers calculated by the backend report)
+
+
 function renderAlert(r) {
   const alertBox = document.getElementById('alert');
   const forecastBox = document.getElementById('forecast');
@@ -233,7 +235,8 @@ function renderAlert(r) {
       const diff = r.allowance - r.forecast;
       text += diff >= 0 ? ` That is ${peso(diff)} under your allowance.` : ` That is ${peso(-diff)} over your allowance.`;
     }
-    // only give a daily limit while there is still money left
+ 
+    
     if (r.remaining > 0 && r.daysLeft > 0) {
       text += ` To stay within budget, spend at most ${peso(r.safeDaily)} per day for the next ${r.daysLeft} day${r.daysLeft === 1 ? '' : 's'}.`;
     }
@@ -268,7 +271,7 @@ function openBudgetDialog() {
   document.getElementById('budget-dialog').showModal();
 }
 
-// "Targets total ₱X of ₱Y" under the form
+
 function updateTargetTotal() {
   let total = 0;
   document.querySelectorAll('.target-input').forEach((input) => (total += Number(input.value) || 0));
@@ -295,7 +298,7 @@ async function loadBills() {
   try {
     const bills = await api('GET', '/bills/mine');
     myBills = bills;
-    renderCalendar(); // landlord bills also appear on the calendar
+    renderCalendar();
     const box = document.getElementById('bill-table');
     if (!bills.length) { box.innerHTML = '<div class="empty">No bills issued to you yet.</div>'; return; }
     box.innerHTML = `<table>
@@ -330,7 +333,8 @@ async function loadContact() {
     const c = await api('GET', '/contact');
     document.getElementById('subtitle').textContent = `${c.dorm_name || 'Your dorm'} · track your allowance and daily spending`;
 
-    // One row of the contact card (facebook becomes a link if it starts with http)
+   
+    
     const row = (label, value, isLink) => {
       const safeLink = isLink && value && /^https?:\/\//i.test(value);
       const shown = safeLink ? `<a href="${esc(value)}" target="_blank" rel="noopener noreferrer">${esc(value)}</a>` : esc(value || 'Not provided');
@@ -376,9 +380,6 @@ async function sendFeedback(event) {
 }
 
 // ---------- CALENDAR PAGE ----------
-// The calendar shows TWO kinds of payments:
-//   1. bills from the landlord (read only, from /api/bills/mine)
-//   2. payments the student scheduled (from /api/schedule, can be marked paid or deleted)
 async function loadSchedule() {
   try {
     schedule = await api('GET', '/schedule');
@@ -386,7 +387,7 @@ async function loadSchedule() {
   } catch (err) { toast(err.message, 'error'); }
 }
 
-// Put both kinds into one list so the calendar can treat them the same way
+
 function allPayments() {
   const fromLandlord = myBills.map((b) => ({
     own: false, id: b.id, name: 'Rent & utilities', amount: b.rent + b.utilities, due_date: b.due_date, paid: b.paid,
@@ -397,7 +398,7 @@ function allPayments() {
   return fromLandlord.concat(fromStudent);
 }
 
-// 'paid', 'overdue' or 'upcoming'
+
 function paymentStatus(p) {
   if (p.paid) return 'paid';
   return p.due_date < todayISO() ? 'overdue' : 'upcoming';
@@ -406,14 +407,17 @@ function paymentStatus(p) {
 function renderCalendar() {
   const year = calendarMonth.getFullYear();
   const month = calendarMonth.getMonth();
-  const prefix = `${year}-${String(month + 1).padStart(2, '0')}`; // e.g. "2026-11"
+  const prefix = `${year}-${String(month + 1).padStart(2, '0')}`; 
+  
   const payments = allPayments();
 
   document.getElementById('calendar-month').textContent =
     calendarMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
-  // --- the grid: weekday names, empty cells before day 1, then one cell per day ---
-  const firstWeekday = new Date(year, month, 1).getDay();      // 0 = Sunday
+ 
+    
+  const firstWeekday = new Date(year, month, 1).getDay();     
+  
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   let html = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => `<div class="cal-head">${d}</div>`).join('');
   for (let i = 0; i < firstWeekday; i++) html += '<div class="cal-day blank"></div>';
