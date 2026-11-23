@@ -8,7 +8,7 @@
    3. Landing / login pages
    4. Portal layout (sidebar + content)
    5. Tables, pills, charts, dialogs
-   6. RESPONSIVE rules (tablet and phone)  <-- at the bottom
+   6. RESPONSIVE rules (tablet and phone)  
    ============================================================ */
 
 /* ---------- 1. COLORS AND BASIC SETTINGS ---------- */
@@ -141,7 +141,7 @@ textarea { resize: vertical; }
 .sidebar-user .name { font-weight: 700; font-size: 14px; word-break: break-word; }
 .sidebar-user .role { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
 
-.content { padding: 28px; min-width: 0; }   /* min-width:0 stops wide tables from stretching the page */
+.content { padding: 28px; min-width: 0; }   
 .page-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
 .page-head h1 { font-size: 26px; }
 .page-head .buttons { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -169,7 +169,7 @@ textarea { resize: vertical; }
 .banner .title { font-weight: 800; }
 
 /* ---------- 5. TABLES, PILLS, CHARTS, DIALOGS ---------- */
-.table-wrap { overflow-x: auto; }          /* table scrolls sideways inside its card on small screens */
+.table-wrap { overflow-x: auto; }        
 table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
 th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border); }
 td { padding: 11px 10px; border-bottom: 1px solid rgba(45, 53, 72, 0.6); }
@@ -226,22 +226,22 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
 dialog h2 { margin-bottom: 16px; font-size: 18px; }
 .dialog-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 
-/* Small message that pops up at the bottom (success / error) */
+
 #toast-area { position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
 .toast { background: var(--card-soft); border: 1px solid var(--border); border-left: 4px solid var(--green); padding: 12px 16px; border-radius: 10px; font-size: 14px; max-width: 320px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
 .toast.error { border-left-color: var(--red); }
 
 /* ---------- 6. RESPONSIVE RULES ----------
-   REQUIREMENT: Responsive and optimized for multiple devices (media queries) */
+   REQUIREMENT: multiple devices  */
 
-/* TABLET (screens up to 1000px wide): stack the two-column areas */
+
 @media (max-width: 1000px) {
   .grid-2, .grid-chart { grid-template-columns: 1fr; }
   .feature-grid { grid-template-columns: 1fr; }
   .hero h1 { font-size: 34px; }
 }
 
-/* PHONE and small tablet (up to 800px): sidebar becomes a top bar */
+/* PHONE and small tablet */
 @media (max-width: 800px) {
   .portal { grid-template-columns: 1fr; }
   .sidebar { position: static; height: auto; flex-direction: column; padding: 12px; }
@@ -303,9 +303,9 @@ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
 .cal-dot.overdue { background: rgba(240, 103, 79, 0.2); color: var(--red); }
 .legend { margin-top: 14px; font-size: 13px; }
 
-.grid-2 > *, .grid-chart > * { min-width: 0; }   /* lets cards shrink on phones */
+.grid-2 > *, .grid-chart > * { min-width: 0; }   
 
-/* Expenses + Calendar on phones: smaller calendar cells (names become small dots) */
+/* Expenses + Calendar on phones */
 @media (max-width: 520px) {
   .expense-item { flex-wrap: wrap; }
   .expense-buttons { width: 100%; justify-content: flex-end; }
@@ -318,7 +318,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
 }
 
 /* =========================================
-   DORMLEDGE - WARM MOCHA AESTHETIC THEME
+   DORMLEDGE - THEME
 ========================================= */
 
 body {
@@ -495,7 +495,7 @@ dialog::backdrop {
     }
 }
 
-/* Logo on the dark sidebar: no box, glow + shadow so it stands out */
+/* Logo*/
 .sidebar .brand-logo {
   width: 48px; height: 48px;
   filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35))   
