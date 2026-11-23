@@ -184,7 +184,7 @@ td.right, th.right { text-align: right; }
 .pill.tag { background: rgba(61, 220, 176, 0.15); color: var(--primary); font-size: 11px; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
 
-.chart-box { position: relative; height: 290px; }   /* Chart.js needs a box with a fixed height */
+.chart-box { position: relative; height: 290px; }   
 .chart-box.short { height: 250px; }
 .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 14px; }
 
@@ -245,7 +245,7 @@ dialog h2 { margin-bottom: 16px; font-size: 18px; }
 @media (max-width: 800px) {
   .portal { grid-template-columns: 1fr; }
   .sidebar { position: static; height: auto; flex-direction: column; padding: 12px; }
-  .sidebar .nav-groups { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }  /* links scroll sideways */
+  .sidebar .nav-groups { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; } 
   .nav-title { display: none; }
   .nav-link { white-space: nowrap; background: var(--card-soft); }
   .sidebar-user { margin-top: 12px; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -495,7 +495,7 @@ dialog::backdrop {
     }
 }
 
-/* Logo on the dark sidebar: no box, glow + shadow so it stands out */
+/* Logo*/
 .sidebar .brand-logo {
     width: 48px;
     height: 48px;

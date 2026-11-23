@@ -1,13 +1,6 @@
 // ============================================================
 // student.js - everything that happens on the STUDENT PORTAL (expenses, calendar, budget, bills...)
 // REQUIREMENT: JavaScript - Fetch API, DOM updates, events, CRUD
-//
-// How this file works:
-//   1. init() checks the login and sets up buttons.
-//   2. load...() functions ask the backend for data (fetch) and
-//      then show it on the page (render).
-//   3. When the student adds/edits/deletes something, we send it
-//      to the backend and then reload the data.
 // ============================================================
 
 let me;                                   
