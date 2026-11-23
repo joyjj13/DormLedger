@@ -495,9 +495,10 @@ dialog::backdrop {
     }
 }
 
-/* Logo*/
+/* Logo on the dark sidebar: no box, glow + shadow so it stands out */
 .sidebar .brand-logo {
-  width: 48px; height: 48px;
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35))   
-          drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));         
+    width: 48px;
+    height: 48px;
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35))
+            drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
 }
