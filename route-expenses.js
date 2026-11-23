@@ -9,10 +9,10 @@
 // ============================================================
 const express = require('express');
 const db = require('./db');
-const { requireLogin, requireRole } = require('./middleware-auth');
+const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 const { EXPENSE_CATEGORIES } = require('./constants');
 
-const router = express.Router();
+const router = asyncRouter();
 router.use(requireLogin, requireRole('student')); // every route below is students-only
 
 // Check the form data. Returns an error message, or null if everything is OK.
@@ -25,8 +25,8 @@ function validate(body) {
 }
 
 // READ
-router.get('/', (req, res) => {
-  const rows = db
+router.get('/', async (req, res) => {
+  const rows = await db
     .prepare(`SELECT id, name, amount, category, expense_date
               FROM expenses WHERE student_id = ?
               ORDER BY expense_date DESC, id DESC`)
@@ -35,20 +35,20 @@ router.get('/', (req, res) => {
 });
 
 // CREATE
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
   const error = validate(req.body);
   if (error) return res.status(400).json({ error });
-  db.prepare(`INSERT INTO expenses (student_id, name, amount, category, expense_date)
+  await db.prepare(`INSERT INTO expenses (student_id, name, amount, category, expense_date)
               VALUES (?, ?, ?, ?, ?)`)
     .run(req.user.id, req.body.name.trim(), Number(req.body.amount), req.body.category, req.body.date);
   res.json({ ok: true });
 });
 
 // UPDATE (the "AND student_id = ?" makes sure students can only edit their own rows)
-router.put('/:id', (req, res) => {
+router.put('/:id', async (req, res) => {
   const error = validate(req.body);
   if (error) return res.status(400).json({ error });
-  const result = db
+  const result = await db
     .prepare(`UPDATE expenses SET name = ?, amount = ?, category = ?, expense_date = ?
               WHERE id = ? AND student_id = ?`)
     .run(req.body.name.trim(), Number(req.body.amount), req.body.category, req.body.date, req.params.id, req.user.id);
@@ -57,8 +57,8 @@ router.put('/:id', (req, res) => {
 });
 
 // DELETE
-router.delete('/:id', (req, res) => {
-  const result = db.prepare('DELETE FROM expenses WHERE id = ? AND student_id = ?').run(req.params.id, req.user.id);
+router.delete('/:id', async (req, res) => {
+  const result = await db.prepare('DELETE FROM expenses WHERE id = ? AND student_id = ?').run(req.params.id, req.user.id);
   if (result.changes === 0) return res.status(404).json({ error: 'Expense not found' });
   res.json({ ok: true });
 });

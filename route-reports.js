@@ -9,14 +9,14 @@
 // ============================================================
 const express = require('express');
 const db = require('./db');
-const { requireLogin, requireRole } = require('./middleware-auth');
+const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 const { EXPENSE_CATEGORIES, LEGACY_CATEGORIES } = require('./constants');
 
-const router = express.Router();
+const router = asyncRouter();
 router.use(requireLogin);
 
 // ---------- STUDENT REPORT (current month) ----------
-router.get('/student', requireRole('student'), (req, res) => {
+router.get('/student', requireRole('student'), async (req, res) => {
   // The browser sends its own date so "this month" matches the student's timezone
   const todayText = /^\d{4}-\d{2}-\d{2}$/.test(req.query.today || '') ? req.query.today : new Date().toISOString().slice(0, 10);
   const [year, month, day] = todayText.split('-').map(Number);
@@ -24,7 +24,7 @@ router.get('/student', requireRole('student'), (req, res) => {
   const monthPrefix = `${year}-${String(month).padStart(2, '0')}`; // e.g. "2026-11"
 
   const allowance = req.user.monthly_allowance;
-  const expenses = db
+  const expenses = await db
     .prepare('SELECT amount, category, expense_date FROM expenses WHERE student_id = ? AND expense_date LIKE ?')
     .all(req.user.id, monthPrefix + '%');
 
@@ -62,8 +62,8 @@ router.get('/student', requireRole('student'), (req, res) => {
 });
 
 // ---------- LANDLORD REPORT ----------
-router.get('/landlord', requireRole('landlord'), (req, res) => {
-  const bills = db.prepare('SELECT rent, utilities, due_date, paid FROM bills WHERE landlord_id = ?').all(req.user.id);
+router.get('/landlord', requireRole('landlord'), async (req, res) => {
+  const bills = await db.prepare('SELECT rent, utilities, due_date, paid FROM bills WHERE landlord_id = ?').all(req.user.id);
 
   let collected = 0;
   let outstanding = 0;
@@ -91,7 +91,7 @@ router.get('/landlord', requireRole('landlord'), (req, res) => {
   const peak = byTotal[0] || null;
   const lowest = byTotal[byTotal.length - 1] || null;
 
-  const students = db
+  const students = await db
     .prepare("SELECT moved_out FROM users WHERE role = 'student' AND landlord_id = ?")
     .all(req.user.id);
   const activeBoarders = students.filter((s) => !s.moved_out).length;

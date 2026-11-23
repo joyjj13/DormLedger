@@ -7,32 +7,32 @@
 // ============================================================
 const express = require('express');
 const db = require('./db');
-const { requireLogin, requireRole } = require('./middleware-auth');
+const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 const { ANNOUNCEMENT_TAGS } = require('./constants');
 
-const router = express.Router();
+const router = asyncRouter();
 router.use(requireLogin);
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   // A landlord sees their own; a student sees the ones from their landlord
   const landlordId = req.user.role === 'landlord' ? req.user.id : req.user.landlord_id;
-  const rows = db
+  const rows = await db
     .prepare('SELECT id, title, tag, content, created_at FROM announcements WHERE landlord_id = ? ORDER BY id DESC')
     .all(landlordId);
   res.json(rows);
 });
 
-router.post('/', requireRole('landlord'), (req, res) => {
+router.post('/', requireRole('landlord'), async (req, res) => {
   const { title, tag, content } = req.body;
   if (!title || !title.trim() || !content || !content.trim()) return res.status(400).json({ error: 'Add a title and message' });
   if (!ANNOUNCEMENT_TAGS.includes(tag)) return res.status(400).json({ error: 'Choose a valid tag' });
-  db.prepare('INSERT INTO announcements (landlord_id, title, tag, content) VALUES (?, ?, ?, ?)')
+  await db.prepare('INSERT INTO announcements (landlord_id, title, tag, content) VALUES (?, ?, ?, ?)')
     .run(req.user.id, title.trim(), tag, content.trim());
   res.json({ ok: true });
 });
 
-router.delete('/:id', requireRole('landlord'), (req, res) => {
-  const result = db.prepare('DELETE FROM announcements WHERE id = ? AND landlord_id = ?').run(req.params.id, req.user.id);
+router.delete('/:id', requireRole('landlord'), async (req, res) => {
+  const result = await db.prepare('DELETE FROM announcements WHERE id = ? AND landlord_id = ?').run(req.params.id, req.user.id);
   if (result.changes === 0) return res.status(404).json({ error: 'Announcement not found' });
   res.json({ ok: true });
 });
