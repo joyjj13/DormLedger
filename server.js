@@ -10,7 +10,7 @@
 const express = require('express');
 const path = require('path');
 const { seedIfEmpty } = require('./seed');
-
+const db = require('./db');
 const app = express();
 
 app.use(express.json());                                          // lets us read JSON sent by the browser
@@ -25,7 +25,7 @@ const BROWSER_SCRIPTS = ['api.js', 'frontend-auth.js', 'charts.js', 'student.js'
 // extra .css files work without editing this list.
 const PUBLIC_TYPES = ['.html', '.css', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.ico', '.woff', '.woff2'];
 
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/', async (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/:file', (req, res, next) => {
   const file = req.params.file;
   if (file !== path.basename(file)) return next();                       // no sneaky "../" paths
@@ -47,10 +47,10 @@ app.use('/api/schedule', require('./route-schedule'));
 app.use('/api/reports', require('./route-reports'));
 
 // Any other /api address does not exist
-app.use('/api', (req, res) => res.status(404).json({ error: 'API route not found' }));
+app.use('/api', async (req, res) => res.status(404).json({ error: 'API route not found' }));
 
 // Any other address (for example /db.js or /dormledge.db) is blocked
-app.use((req, res) => res.status(404).send('Page not found'));
+app.use(async (req, res) => res.status(404).send('Page not found'));
 
 // If something crashes, send a clean message instead of the whole error
 app.use((err, req, res, next) => {
@@ -58,7 +58,6 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong on the server' });
 });
 
-seedIfEmpty();
 
 // If port 3000 is already busy (for example an old "npm start" is still open),
 // try 3001, 3002, ... automatically instead of crashing.
@@ -77,4 +76,17 @@ function startServer(port) {
     }
   });
 }
-startServer(START_PORT);
+// Kumonekta muna sa database, saka simulan ang website
+async function main() {
+  try {
+    await db.ready;                 // hintayin ang koneksyon at paggawa ng tables
+  } catch (err) {
+    console.error('\nCould not connect to the database:');
+    console.error(err.message);
+    process.exit(1);                // huwag ituloy kung hindi nakakonekta
+  }
+  console.log('Database connected');
+  await seedIfEmpty();              // demo data kung walang laman ang database
+  startServer(START_PORT);
+}
+main();

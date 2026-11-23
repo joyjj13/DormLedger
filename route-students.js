@@ -9,10 +9,10 @@ const express = require('express');
 const db = require('./db');
 const { requireLogin, requireRole } = require('./middleware-auth');
 
-const router = express.Router();
+const router = asyncRouter();
 router.use(requireLogin, requireRole('landlord'));
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   const rows = db
     .prepare(`SELECT id, full_name, email, room_number, moved_out FROM users
               WHERE role = 'student' AND landlord_id = ? ORDER BY room_number`)
@@ -20,7 +20,7 @@ router.get('/', (req, res) => {
   res.json(rows);
 });
 
-router.patch('/:id/moved-out', (req, res) => {
+router.patch('/:id/moved-out', async (req, res) => {
   const result = db
     .prepare("UPDATE users SET moved_out = ? WHERE id = ? AND role = 'student' AND landlord_id = ?")
     .run(req.body.movedOut ? 1 : 0, req.params.id, req.user.id);
@@ -28,7 +28,7 @@ router.patch('/:id/moved-out', (req, res) => {
   res.json({ ok: true });
 });
 
-router.delete('/:id', (req, res) => {
+router.delete('/:id', async (req, res) => {
   const student = db
     .prepare("SELECT id, moved_out FROM users WHERE id = ? AND role = 'student' AND landlord_id = ?")
     .get(req.params.id, req.user.id);
@@ -36,7 +36,7 @@ router.delete('/:id', (req, res) => {
   if (!student.moved_out) return res.status(400).json({ error: 'Mark the student as moved out first' });
 
   // ON DELETE CASCADE in schema.sql also removes their expenses, bills and feedback
-  db.prepare('DELETE FROM users WHERE id = ?').run(student.id);
+  await db.prepare('DELETE FROM users WHERE id = ?').run(student.id);
   res.json({ ok: true });
 });
 

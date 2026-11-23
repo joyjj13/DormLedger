@@ -12,11 +12,11 @@ const db = require('./db');
 const { requireLogin, requireRole } = require('./middleware-auth');
 const { EXPENSE_CATEGORIES, LEGACY_CATEGORIES } = require('./constants');
 
-const router = express.Router();
+const router = asyncRouter();
 router.use(requireLogin);
 
 // ---------- STUDENT REPORT (current month) ----------
-router.get('/student', requireRole('student'), (req, res) => {
+router.get('/student', requireRole('student'), async (req, res) => {
   // The browser sends its own date so "this month" matches the student's timezone
   const todayText = /^\d{4}-\d{2}-\d{2}$/.test(req.query.today || '') ? req.query.today : new Date().toISOString().slice(0, 10);
   const [year, month, day] = todayText.split('-').map(Number);
@@ -62,8 +62,8 @@ router.get('/student', requireRole('student'), (req, res) => {
 });
 
 // ---------- LANDLORD REPORT ----------
-router.get('/landlord', requireRole('landlord'), (req, res) => {
-  const bills = db.prepare('SELECT rent, utilities, due_date, paid FROM bills WHERE landlord_id = ?').all(req.user.id);
+router.get('/landlord', requireRole('landlord'), async (req, res) => {
+  const bills = await db.prepare('SELECT rent, utilities, due_date, paid FROM bills WHERE landlord_id = ?').all(req.user.id);
 
   let collected = 0;
   let outstanding = 0;

@@ -11,11 +11,11 @@ const express = require('express');
 const db = require('./db');
 const { requireLogin, requireRole } = require('./middleware-auth');
 
-const router = express.Router();
+const router = asyncRouter();
 router.use(requireLogin);
 
 // ---------- STUDENT ----------
-router.get('/mine', requireRole('student'), (req, res) => {
+router.get('/mine', requireRole('student'), async (req, res) => {
   const rows = db
     .prepare(`SELECT id, rent, utilities, due_date, paid FROM bills
               WHERE student_id = ? ORDER BY due_date DESC`)
@@ -24,7 +24,7 @@ router.get('/mine', requireRole('student'), (req, res) => {
 });
 
 // ---------- LANDLORD ----------
-router.get('/', requireRole('landlord'), (req, res) => {
+router.get('/', requireRole('landlord'), async (req, res) => {
   // JOIN adds the student's name and room to every bill
   const rows = db
     .prepare(`SELECT b.id, b.rent, b.utilities, b.due_date, b.paid,
@@ -35,7 +35,7 @@ router.get('/', requireRole('landlord'), (req, res) => {
   res.json(rows);
 });
 
-router.post('/', requireRole('landlord'), (req, res) => {
+router.post('/', requireRole('landlord'), async (req, res) => {
   const rent = Number(req.body.rent) || 0;
   const utilities = Number(req.body.utilities) || 0;
   if (rent < 0 || utilities < 0 || rent + utilities <= 0) {
@@ -49,12 +49,12 @@ router.post('/', requireRole('landlord'), (req, res) => {
     .get(req.body.studentId, req.user.id);
   if (!student) return res.status(400).json({ error: 'Select a student from your dorm' });
 
-  db.prepare('INSERT INTO bills (landlord_id, student_id, rent, utilities, due_date) VALUES (?, ?, ?, ?, ?)')
+  await db.prepare('INSERT INTO bills (landlord_id, student_id, rent, utilities, due_date) VALUES (?, ?, ?, ?, ?)')
     .run(req.user.id, student.id, rent, utilities, req.body.dueDate);
   res.json({ ok: true });
 });
 
-router.patch('/:id/paid', requireRole('landlord'), (req, res) => {
+router.patch('/:id/paid', requireRole('landlord'), async (req, res) => {
   const paid = req.body.paid ? 1 : 0;
   const paidAt = paid ? new Date().toISOString() : null;
   const result = db
@@ -64,8 +64,8 @@ router.patch('/:id/paid', requireRole('landlord'), (req, res) => {
   res.json({ ok: true });
 });
 
-router.delete('/:id', requireRole('landlord'), (req, res) => {
-  const result = db.prepare('DELETE FROM bills WHERE id = ? AND landlord_id = ?').run(req.params.id, req.user.id);
+router.delete('/:id', requireRole('landlord'), async (req, res) => {
+  const result = await db.prepare('DELETE FROM bills WHERE id = ? AND landlord_id = ?').run(req.params.id, req.user.id);
   if (result.changes === 0) return res.status(404).json({ error: 'Bill not found' });
   res.json({ ok: true });
 });

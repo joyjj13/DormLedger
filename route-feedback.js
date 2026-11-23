@@ -9,10 +9,10 @@ const db = require('./db');
 const { requireLogin, requireRole } = require('./middleware-auth');
 const { FEEDBACK_CATEGORIES } = require('./constants');
 
-const router = express.Router();
+const router = asyncRouter();
 router.use(requireLogin);
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   const landlordId = req.user.role === 'landlord' ? req.user.id : req.user.landlord_id;
   const rows = db
     .prepare(`SELECT f.id, f.rating, f.category, f.message, f.anonymous, f.created_at, f.student_id,
@@ -36,14 +36,14 @@ router.get('/', (req, res) => {
   res.json(wall);
 });
 
-router.post('/', requireRole('student'), (req, res) => {
+router.post('/', requireRole('student'), async (req, res) => {
   const { rating, category, message, anonymous } = req.body;
   if (!req.user.landlord_id) return res.status(400).json({ error: "You're not linked to a dorm" });
   if (!(rating >= 1 && rating <= 5)) return res.status(400).json({ error: 'Choose a rating from 1 to 5' });
   if (!FEEDBACK_CATEGORIES.includes(category)) return res.status(400).json({ error: 'Choose a valid category' });
   if (!message || !message.trim()) return res.status(400).json({ error: 'Write a short message' });
 
-  db.prepare('INSERT INTO feedback (landlord_id, student_id, rating, category, message, anonymous) VALUES (?, ?, ?, ?, ?, ?)')
+  await db.prepare('INSERT INTO feedback (landlord_id, student_id, rating, category, message, anonymous) VALUES (?, ?, ?, ?, ?, ?)')
     .run(req.user.landlord_id, req.user.id, Math.round(rating), category, message.trim(), anonymous ? 1 : 0);
   res.json({ ok: true });
 });

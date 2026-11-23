@@ -17,20 +17,25 @@ function makeToken(userId) {
 }
 
 // 1) requireLogin: the browser must send "Authorization: Bearer <token>"
-function requireLogin(req, res, next) {
+async function requireLogin(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
   if (!token) return res.status(401).json({ error: 'Please log in first' });
 
+  let payload;
   try {
-    const payload = jwt.verify(token, JWT_SECRET);
-    // Look the user up again so a deleted account cannot keep using an old token
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(payload.id);
+    payload = jwt.verify(token, JWT_SECRET);
+  } catch (err) {
+    return res.status(401).json({ error: 'Session expired, please log in again' });
+  }
+
+  try {
+    const user = await db.prepare('SELECT * FROM users WHERE id = ?').get(payload.id);
     if (!user) return res.status(401).json({ error: 'Account no longer exists' });
-    req.user = user; // route files can now use req.user
+    req.user = user;
     next();
   } catch (err) {
-    res.status(401).json({ error: 'Session expired, please log in again' });
+    next(err);
   }
 }
 
@@ -44,4 +49,16 @@ function requireRole(role) {
   };
 }
 
-module.exports = { makeToken, requireLogin, requireRole };
+// Gaya ng express.Router(), pero kapag nag-error ang route na may "await",
+// hindi mag-crash ang buong server.
+function asyncRouter() {
+  const router = require('express').Router();
+  ['get', 'post', 'put', 'patch', 'delete'].forEach((method) => {
+    const original = router[method].bind(router);
+    router[method] = (routePath, ...handlers) =>
+      original(routePath, ...handlers.map((fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)));
+  });
+  return router;
+}
+
+module.exports = { makeToken, requireLogin, requireRole, asyncRouter };
