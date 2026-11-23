@@ -32,7 +32,8 @@ function publicUser(u) {
 router.get('/dorms', async (req, res) => {
   const dorms = await db
     .prepare(`SELECT id, dorm_name, full_name AS landlord_name
-              FROM users WHERE role = 'landlord' ORDER BY dorm_name`)
+          FROM users WHERE role = 'landlord' AND email NOT LIKE '%@demo.com'
+          ORDER BY dorm_name`)
     .all();
   res.json(dorms);
 });
