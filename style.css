@@ -23,8 +23,8 @@
   --text: #49372C;
   --muted: #7a604a;
 
-  --primary: #492509;
-  --primary-dark: #FFFFFF;
+  --primary: #8e694c;
+  --primary-dark: #70400a;
 
   --blue: #A68B78;
   --yellow: #C69A54;
@@ -242,6 +242,7 @@ dialog h2 { margin-bottom: 16px; font-size: 18px; }
 
 /* PHONE and small tablet */
 @media (max-width: 800px) {
+    .nav-link { background: #E0CDB8; }
   .portal { grid-template-columns: 1fr; }
   .sidebar { position: static; height: auto; flex-direction: column; padding: 12px; }
   .sidebar .nav-groups { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; } 
@@ -338,27 +339,27 @@ body {
 
 /* SIDEBAR */
 .sidebar {
-    background: #49372C;
+    background: #F8ECE0;
     border-right: 1px solid #604B3B;
 }
 
 .sidebar .brand,
 .sidebar .sidebar-user .name {
-    color: #FFF9F2;
+    color: #2a1c0c;
 }
 
 .nav-title {
-    color: #C8B4A2;
+    color: #45260b;
 }
 
 .nav-link {
-    color: #E9DED3;
+    color: #432507;
     transition: 0.2s ease;
 }
 
 .nav-link:hover {
-    background: rgba(255, 255, 255, 0.10);
-    color: #FFFFFF;
+    background: #7d5325;
+    color: #f8e9df;
 }
 
 .nav-badge {
@@ -373,7 +374,7 @@ body {
 }
 
 .btn:hover {
-    background: #806047;
+    background: #9c7e67;
     color: #FFFFFF;
     transform: translateY(-1px);
 }
@@ -499,5 +500,5 @@ dialog::backdrop {
     width: 48px;
     height: 48px;
     filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35))
-            drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+            drop-shadow(0 4px 6px rgba(254, 221, 180, 0.491));
 }

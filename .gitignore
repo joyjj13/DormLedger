@@ -4,3 +4,4 @@ dormledge.db-shm
 dormledge.db-wal
 .env
 .devdbrc
+test-db.js
