@@ -17,6 +17,20 @@ const EXPENSE_TYPES = {
   'Needs to Pay': ['Dorm Rent', 'Electricity Bill', 'Water Bill', 'Internet Bill', 'Other Bills'],
 };
 
+// Bills the landlord can create (Add rent & utility bill form)
+const BILL_TYPES = {
+  'Rent': ['Dorm Rent', 'Apartment Rent'],
+  'Utilities Bill': ['Electricity', 'Water', 'WiFi'],
+};
+
+// One bill = ONE category. (Old bills made before this change may still hold both amounts.)
+function billCategory(b) {
+  if (b.rent > 0 && b.utilities > 0) return 'Rent & Utilities';   // old combined bill
+  return b.rent > 0 ? 'Rent' : 'Utilities Bill';
+}
+function billType(b) { return b.bill_type || '—'; }
+function billAmount(b) { return b.rent + b.utilities; }
+
 // Payment types for the Calendar page
 const PAYMENT_TYPES = ['Dorm Rent', 'Electricity Bill', 'Water Bill', 'Internet Bill', 'Other Bills'];
 
@@ -33,7 +47,7 @@ const ANNOUNCEMENT_TAGS = ['General', 'Maintenance', 'Payment', 'Rules', 'Urgent
 
 // Chart colors (one color per expense category)
 const CATEGORY_COLORS = {
-  'Food': '#3ddcb0', 'Needs': '#5aa9f0', 'Wants': '#b58cf0', 'Needs to Pay': '#f2b84b',
+  'Food': '#a57f61', 'Needs': '#9a643e', 'Wants': '#997740', 'Needs to Pay': '#63460e',
 };
 
 // ---------- LOGIN TOKEN (kept in the browser) ----------

@@ -23,5 +23,12 @@ const db = {
   batch: (list) => client.batch(list.map(([sql, args = []]) => ({ sql, args })), 'write'),
 };
 
-db.ready = client.executeMultiple(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
+db.ready = (async () => {
+  await client.executeMultiple(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
+
+  const columns = (await client.execute('PRAGMA table_info(bills)')).rows.map((r) => r.name);
+  if (!columns.includes('bill_type')) {
+    await client.execute('ALTER TABLE bills ADD COLUMN bill_type TEXT');
+  }
+})();
 module.exports = db;

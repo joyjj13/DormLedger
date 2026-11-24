@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS bills (
   student_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   rent        REAL NOT NULL DEFAULT 0,
   utilities   REAL NOT NULL DEFAULT 0,
+  bill_type   TEXT,
   due_date    TEXT NOT NULL,
   paid        INTEGER NOT NULL DEFAULT 0,
   paid_at     TEXT

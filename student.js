@@ -295,11 +295,11 @@ async function loadBills() {
     const box = document.getElementById('bill-table');
     if (!bills.length) { box.innerHTML = '<div class="empty">No bills issued to you yet.</div>'; return; }
     box.innerHTML = `<table>
-      <thead><tr><th>Due date</th><th>Rent</th><th>Utilities</th><th>Total</th><th>Status</th></tr></thead>
+      <thead><tr><th>Due date</th><th>Category</th><th>Type</th><th class="right">Amount</th><th>Status</th></tr></thead>
       <tbody>${bills.map((b) => `
-        <tr><td>${esc(b.due_date)}</td><td>${peso(b.rent)}</td><td>${peso(b.utilities)}</td>
-            <td><b>${peso(b.rent + b.utilities)}</b></td><td>${statusPill(b.paid, b.due_date)}</td></tr>`).join('')}
-      </tbody></table>`;
+          <tr><td>${esc(b.due_date)}</td><td>${esc(billCategory(b))}</td><td>${esc(billType(b))}</td>
+            <td class="right"><b>${peso(billAmount(b))}</b></td><td>${statusPill(b.paid, b.due_date)}</td></tr>`).join('')}
+          </tbody></table>`;
   } catch (err) { toast(err.message, 'error'); }
 }
 
@@ -383,7 +383,7 @@ async function loadSchedule() {
 
 function allPayments() {
   const fromLandlord = myBills.map((b) => ({
-    own: false, id: b.id, name: 'Rent & utilities', amount: b.rent + b.utilities, due_date: b.due_date, paid: b.paid,
+   own: false, id: b.id, name: b.bill_type || billCategory(b), amount: billAmount(b), due_date: b.due_date, paid: b.paid,
   }));
   const fromStudent = schedule.map((p) => ({
     own: true, id: p.id, name: p.name, amount: p.amount, due_date: p.due_date, paid: p.paid,

@@ -21,9 +21,9 @@
   --border: #D8C5B3;
 
   --text: #49372C;
-  --muted: #806B5A;
+  --muted: #7a604a;
 
-  --primary: #A77B5A;
+  --primary: #492509;
   --primary-dark: #FFFFFF;
 
   --blue: #A68B78;
@@ -233,8 +233,7 @@ dialog h2 { margin-bottom: 16px; font-size: 18px; }
 
 /* ---------- 6. RESPONSIVE RULES ----------
    REQUIREMENT: multiple devices  */
-
-
+   
 @media (max-width: 1000px) {
   .grid-2, .grid-chart { grid-template-columns: 1fr; }
   .feature-grid { grid-template-columns: 1fr; }
@@ -295,9 +294,9 @@ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
 }
 .cal-day.blank { background: transparent; border-color: transparent; }
 .cal-day.today { border-color: var(--primary); }
-.cal-num { font-size: 12px; font-weight: 700; color: var(--muted); }
+.cal-num { font-size: 13px; font-weight: 700; color: var(--muted); }
 .cal-day.today .cal-num { color: var(--primary); }
-.cal-dot { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-dot { font-size: 13px; font-weight: 700; padding: 1px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-dot.upcoming { background: rgba(242, 184, 75, 0.2); color: var(--yellow); }
 .cal-dot.paid { background: rgba(79, 217, 143, 0.2); color: var(--green); }
 .cal-dot.overdue { background: rgba(240, 103, 79, 0.2); color: var(--red); }

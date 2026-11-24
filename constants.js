@@ -16,6 +16,12 @@ module.exports = {
   // Payment types a student can put on the Calendar
   PAYMENT_TYPES: ['Dorm Rent', 'Electricity Bill', 'Water Bill', 'Internet Bill', 'Other Bills'],
 
+  // Bills the landlord can create: category -> the types that belong to it
+  BILL_TYPES: {
+    'Rent': ['Dorm Rent', 'Apartment Rent'],
+    'Utilities Bill': ['Electricity', 'Water', 'WiFi'],
+  },
+
   FEEDBACK_CATEGORIES: ['Maintenance', 'Facilities', 'Cleanliness', 'Management', 'WiFi & Utilities', 'General'],
   ANNOUNCEMENT_TAGS: ['General', 'Maintenance', 'Payment', 'Rules', 'Urgent', 'Event'],
 };

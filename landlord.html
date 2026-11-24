@@ -60,7 +60,10 @@
 
       <!-- Chart -->
       <section id="l-analytics" class="section card">
-        <div class="card-head"><h2>Monthly rent &amp; utilities</h2></div>
+                <div class="card-head">
+          <h2>Monthly rent &amp; utilities</h2>
+          <button class="btn" id="export-summary">⬇ Monthly report (CSV)</button>
+        </div>
         <div class="chart-box" id="monthly-box"><canvas id="chart-monthly"></canvas></div>
       </section>
 
@@ -70,11 +73,12 @@
           <div class="card-head"><h2>Add rent &amp; utility bill</h2></div>
           <form id="bill-form">
             <div class="field"><label for="bill-student">Student</label><select id="bill-student"></select></div>
+            <div class="field"><label for="bill-category">Category</label><select id="bill-category" required></select></div>
+            <div class="field"><label for="bill-type">Expense Type</label><select id="bill-type" required></select></div>
             <div class="form-grid">
-              <div class="field"><label for="bill-rent">Rent (₱)</label><input type="number" id="bill-rent" min="0" step="0.01"></div>
-              <div class="field"><label for="bill-utilities">Utilities (₱)</label><input type="number" id="bill-utilities" min="0" step="0.01"></div>
+              <div class="field"><label for="bill-amount">Amount (₱)</label><input type="number" id="bill-amount" placeholder="e.g. 3000" min="0.01" step="0.01" required></div>
+              <div class="field"><label for="bill-due">Due date</label><input type="date" id="bill-due" required></div>
             </div>
-            <div class="field"><label for="bill-due">Due date</label><input type="date" id="bill-due" required></div>
             <button type="submit" class="btn btn-primary btn-full">Add bill</button>
           </form>
         </div>
@@ -98,7 +102,11 @@
       <!-- Bills table -->
       <section id="l-bills" class="section card">
         <div class="card-head">
-          <h2>Tenant bills</h2>
+            <h2>Tenant bills</h2>
+          <div class="toolbar">
+            <select id="export-month" style="width:auto"></select>
+            <button class="btn" id="export-bills">⬇ Bills (CSV)</button>
+          </div>
           <div class="filter-tabs" id="bill-filter">
             <button data-filter="all" class="active">all</button>
             <button data-filter="unpaid">unpaid</button>
