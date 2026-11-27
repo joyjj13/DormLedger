@@ -1,5 +1,5 @@
 /* ============================================================
-   style.css - ALL the styling of DormLedge (plain CSS, no frameworks)
+   style.css - ALL the styling of DormLedger (plain CSS, no frameworks)
    REQUIREMENT: CSS + Responsive design for multiple devices
 
    Sections:
@@ -318,7 +318,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
 }
 
 /* =========================================
-   DORMLEDGE - THEME
+   DORMLEDGER - THEME
 ========================================= */
 
 body {
@@ -502,3 +502,6 @@ dialog::backdrop {
     filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35))
             drop-shadow(0 4px 6px rgba(254, 221, 180, 0.491));
 }
+/* Brand text */
+.brand em { font-style: normal; color: #696F41; }
+.sidebar .brand em { color: #59702c; }

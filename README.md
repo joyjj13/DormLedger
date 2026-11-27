@@ -1,7 +1,7 @@
-# DormLedge – Student Allowance & Landlord Portal
+# DormLedger – Student Allowance & Landlord Portal
 IT 314 Web Systems and Technologies – Final Project 2026
 
-DormLedge is a website for dorm students and landlords.
+DormLedger is a website for dorm students and landlords.
 - **Students** log daily expenses, set a monthly allowance and budget targets, and see charts, forecasts, bills, announcements and the landlord's contact info. They can also send feedback with ratings.
 - **Landlords** create rent/utility bills, mark them paid, see collection rate and peak months, manage boarders, post announcements and read feedback.
 
@@ -82,7 +82,7 @@ build command `npm install`, start command `npm start`, and set an environment v
 Note: free hosts may reset the database file when they restart; the demo data is added again automatically.
 
 ## Troubleshooting
-- **"No such file" / `package.json` not found**: open the terminal inside the folder that contains `package.json` (use `cd dormledge-final` if needed).
+- **"No such file" / `package.json` not found**: open the terminal inside the folder that contains `package.json` (use `cd DormLedger-final` if needed).
 - **"node:sqlite" not found**: your Node.js is too old. Install Node 22.13 or newer (check with `node -v`).
 - A warning that says "SQLite is an experimental feature" is normal and can be ignored.
 - **Port already in use**: run `PORT=3001 npm start` (Mac/Linux) or `set PORT=3001 && npm start` (Windows).

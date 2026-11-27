@@ -32,5 +32,5 @@ Dress code: formal attire. Demonstrate the actual working system (run `npm start
 - Section workbook
 - Group number and members' names
 - Topic approval date and submission date
-- Project title: DormLedge – Student Allowance & Landlord Portal
+- Project title: DormLedger – Student Allowance & Landlord Portal
 - Links to project documentation (upload this folder, without `node_modules`, to Google Drive)

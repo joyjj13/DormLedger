@@ -1,5 +1,5 @@
 /*=========================================
-   DORMLEDGE - MOCHA CREAM LANDING PAGE
+   DORMLEDGER - MOCHA CREAM LANDING PAGE
    (landing.css - para lang sa index.html)
 ========================================= */
 
@@ -9,7 +9,7 @@ body.lp {
   --lp-text: #29190d;         /* brown: normal text */
   --lp-muted: #6a5240;        /* lighter brown: maliliit na text */
   --lp-brown: #764928;        /* button / accent */
-  --lp-green: #71816a;        /* sage green */
+  --lp-green: #345326;        /* sage green */
   --lp-line: #d9c4ae;         /* mga guhit / divider */
   --lp-card: #dec8b2;         /* background ng card */
   --lp-card-border: #744515;  /* border ng card */
