@@ -64,22 +64,38 @@ DormLedger connects both sides. Students record expenses and see charts, forecas
 
 ## 🏛️ Architecture Overview
 
-DormLedger separates presentation, logic, and data. All files sit in one folder, and the file-name prefixes show which layer each belongs to.
-
-| Layer | Files | Responsibility |
-|-------|-------|----------------|
-| **1. Presentation** | `index.html`, `login.html`, `signup.html`, `student.html`, `landlord.html`, `style.css`, `landing.css` | What the user sees |
-| **2. Client logic (browser)** | `api.js`, `frontend-auth.js`, `student.js`, `landlord.js`, `charts.js`, `chart.umd.js` | Events, forms, `fetch` calls, charts, receipts and statements |
-| **3. Application / API (server)** | `server.js`, `route-*.js`, `middleware-auth.js`, `constants.js` | REST routes, login and role checks, validation, analytics |
-| **4. Data** | `db.js`, `schema.sql`, `seed.js` | Database connection, tables, demo data |
+DormLedger follows a **3-Layer Architecture**. Each layer has its own folder.
 
 ```
-Browser (HTML/CSS/JS)  --fetch('/api/...')-->  Express routes  -->  Database
-        ^                                           |
-        +---------------- JSON response ------------+
+DormLedger/
+├── server.js              (starts the Express server and connects the layers)
+├── package.json
+├── presentation/          LAYER 1: Presentation
+│   ├── *.html, *.css, *.png
+│   └── api.js, frontend-auth.js, student.js, landlord.js, charts.js, chart.umd.js
+├── business/              LAYER 2: Business Logic
+│   ├── route-*.js         (REST API routes and business rules)
+│   ├── middleware-auth.js (login and role checks)
+│   └── constants.js       (categories, bill types)
+└── data/                  LAYER 3: Data Access
+    ├── db.js              (database connection)
+    ├── schema.sql         (tables)
+    └── seed.js            (demo data)
 ```
 
-`server.js` only serves the browser files listed in `BROWSER_SCRIPTS` and allowed file types, so the database and server code are never exposed.
+| Layer | Folder | Responsibility |
+|-------|--------|----------------|
+| **1. Presentation** | `presentation/` | Pages, design, and the browser JavaScript that shows data, handles clicks and forms, draws charts, and builds receipts and statements. It talks to the server only through `fetch('/api/...')`. |
+| **2. Business Logic** | `business/` | REST API routes, authentication (JWT), role-based access, validation, and rules (for example: a bill must belong to a student of the landlord's dorm). |
+| **3. Data Access** | `data/` | Database connection, table definitions, and demo data. |
+
+```
+Browser (presentation/) --fetch /api--> Express routes (business/) --queries--> Database (data/)
+        ^                                                                           |
+        +--------------------------- JSON response <-------------------------------+
+```
+
+`server.js` serves only the `presentation/` folder to the browser. The `business/` and `data/` folders (server code and database) are never exposed.
 
 ---
 

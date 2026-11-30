@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
-if (fs.existsSync(path.join(__dirname, '.env'))) process.loadEnvFile(path.join(__dirname, '.env'));
+const root = path.join(__dirname, '..');   // project folder (the .env file stays here)
+if (fs.existsSync(path.join(root, '.env'))) process.loadEnvFile(path.join(root, '.env'));
 
 const { createClient } = require('@libsql/client');
 const client = createClient({

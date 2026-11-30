@@ -5,7 +5,7 @@
 //   PUT /api/contact   (landlord) save my card
 // ============================================================
 const express = require('express');
-const db = require('./db');
+const db = require('../data/db');
 const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 
 const router = asyncRouter();

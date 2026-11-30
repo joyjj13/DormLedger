@@ -5,7 +5,7 @@
 //   POST /api/feedback   (student) submit feedback
 // ============================================================
 const express = require('express');
-const db = require('./db');
+const db = require('../data/db');
 const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 const { FEEDBACK_CATEGORIES } = require('./constants');
 

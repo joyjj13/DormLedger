@@ -6,7 +6,7 @@
 // If something is wrong it stops the request with an error.
 // ============================================================
 const jwt = require('jsonwebtoken');
-const db = require('./db');
+const db = require('../data/db');
 
 // Secret key used to sign login tokens. Set JWT_SECRET when you deploy online.
 const JWT_SECRET = process.env.JWT_SECRET || 'dormledge-dev-secret-change-me';

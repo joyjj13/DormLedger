@@ -8,7 +8,7 @@
 //   DELETE /api/bills/:id         (landlord) delete a bill
 // ============================================================
 const express = require('express');
-const db = require('./db');
+const db = require('../data/db');
 const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 const { BILL_TYPES } = require('./constants');
 const router = asyncRouter();

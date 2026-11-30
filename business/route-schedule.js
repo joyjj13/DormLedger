@@ -8,7 +8,7 @@
 //   DELETE /api/schedule/:id        delete a payment schedule
 // ============================================================
 const express = require('express');
-const db = require('./db');
+const db = require('../data/db');
 const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 const { PAYMENT_TYPES } = require('./constants');
 

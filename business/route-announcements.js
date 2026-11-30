@@ -6,7 +6,7 @@
 //   DELETE /api/announcements/:id    (landlord) delete a notice
 // ============================================================
 const express = require('express');
-const db = require('./db');
+const db = require('../data/db');
 const { requireLogin, requireRole, asyncRouter } = require('./middleware-auth');
 const { ANNOUNCEMENT_TAGS } = require('./constants');
 

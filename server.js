@@ -3,53 +3,39 @@
 // REQUIREMENT: Back-end built with Node.js and Express.js
 //
 // It does 3 things:
-//   1. Serves the web pages (HTML, CSS, JS) that sit in this same folder
+//   1. Serves the web pages (HTML, CSS, JS) from the presentation folder
 //   2. Provides the API under /api/... (the data)
 //   3. Adds demo data on the very first run
 // ============================================================
 const express = require('express');
 const path = require('path');
-const { seedIfEmpty } = require('./seed');
-const db = require('./db');
+const { seedIfEmpty } = require('./data/seed');
+const db = require('./data/db');
 const app = express();
 
 app.use(express.json());                                          // lets us read JSON sent by the browser
 
-// ---------- Web pages ----------
-// Everything lives in ONE folder, so we must NOT serve the whole folder
-// (that would expose the database and the server code).
-// Instead we only allow the files the browser needs (pages, design, pictures, browser scripts).
-// Browser JavaScript files (we list them one by one, because the server's own .js files must stay private)
-const BROWSER_SCRIPTS = ['api.js', 'frontend-auth.js', 'charts.js', 'student.js', 'landlord.js', 'chart.umd.js'];
-// Pages, designs and pictures are allowed by file type, so your logo/brand images and
-// extra .css files work without editing this list.
-const PUBLIC_TYPES = ['.html', '.css', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.ico', '.woff', '.woff2'];
-
-app.get('/', async (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
-app.get('/:file', (req, res, next) => {
-  const file = req.params.file;
-  if (file !== path.basename(file)) return next();                       // no sneaky "../" paths
-  const allowed = BROWSER_SCRIPTS.includes(file) || PUBLIC_TYPES.includes(path.extname(file).toLowerCase());
-  if (!allowed) return next();                                           // not allowed -> falls through to 404
-  res.sendFile(path.join(__dirname, file), (err) => { if (err) next(); }); // missing file -> 404 page
-});
+// ---------- Web pages (PRESENTATION layer) ----------
+// Only the "presentation" folder is public (pages, design, pictures, browser scripts).
+// The server code (business) and the database (data) stay private.
+app.use(express.static(path.join(__dirname, 'presentation')));
 
 // ---------- API routes (each file handles one topic) ----------
-app.use('/api/auth', require('./route-auth'));
-app.use('/api/expenses', require('./route-expenses'));
-app.use('/api/budget', require('./route-budget'));
-app.use('/api/bills', require('./route-bills'));
-app.use('/api/students', require('./route-students'));
-app.use('/api/announcements', require('./route-announcements'));
-app.use('/api/contact', require('./route-contact'));
-app.use('/api/feedback', require('./route-feedback'));
-app.use('/api/schedule', require('./route-schedule'));
-app.use('/api/reports', require('./route-reports'));
+app.use('/api/auth', require('./business/route-auth'));
+app.use('/api/expenses', require('./business/route-expenses'));
+app.use('/api/budget', require('./business/route-budget'));
+app.use('/api/bills', require('./business/route-bills'));
+app.use('/api/students', require('./business/route-students'));
+app.use('/api/announcements', require('./business/route-announcements'));
+app.use('/api/contact', require('./business/route-contact'));
+app.use('/api/feedback', require('./business/route-feedback'));
+app.use('/api/schedule', require('./business/route-schedule'));
+app.use('/api/reports', require('./business/route-reports'));
 
 // Any other /api address does not exist
 app.use('/api', async (req, res) => res.status(404).json({ error: 'API route not found' }));
 
-// Any other address (for example /db.js or /dormledge.db) is blocked
+// Any other address (for example /business/route-auth.js or /dormledge.db) is blocked
 app.use(async (req, res) => res.status(404).send('Page not found'));
 
 // If something crashes, send a clean message instead of the whole error

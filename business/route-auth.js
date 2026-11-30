@@ -9,7 +9,7 @@
 // ============================================================
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const db = require('./db');
+const db = require('../data/db');
 const { makeToken, requireLogin, asyncRouter } = require('./middleware-auth');
 
 const router = asyncRouter();
