@@ -65,7 +65,7 @@ async function loadBills() {
     bills = await api('GET', '/bills');
     fillExportMonths();
     renderBills();
-    renderBills();
+    renderMonthlyRecord();
   } catch (err) { toast(err.message, 'error'); }
 }
 
@@ -86,8 +86,7 @@ function renderBills() {
         <td class="right"><b>${peso(billAmount(b))}</b></td>
         <td>${statusPill(b.paid, b.due_date)}</td>
         <td class="right nowrap">
-         ${b.paid ? `<button class="btn btn-small" data-action="receipt" data-id="${b.id}">Receipt</button>` : ''}
-          <button class="btn btn-small" data-action="toggle-paid" data-id="${b.id}">${b.paid ? '↩ Mark unpaid' : '✔ Mark paid'}</button>
+           <button class="btn btn-small" data-action="toggle-paid" data-id="${b.id}">${b.paid ? '↩ Mark unpaid' : '✔ Mark paid'}</button>
           <button class="btn btn-small btn-danger" data-action="delete-bill" data-id="${b.id}">Delete</button>
         </td>
       </tr>`).join('')}
@@ -340,9 +339,115 @@ function exportBills() {
   ]));
   downloadCSV(`dormledge-bills-${month === 'all' ? 'all-months' : month}.csv`, rows);
 }
+// ---------- MONTHLY EARNINGS RECORD (what the landlord actually earned each month) ----------
+// Earnings = bills marked Paid. Unpaid bills are shown separately as "still to collect".
+function monthlyRecord() {
+  const months = {};
+  bills.forEach((b) => {
+    const key = b.due_date.slice(0, 7);                       // e.g. "2026-11"
+    if (!months[key]) months[key] = { key, rent: 0, utilities: 0, unpaidAmount: 0, paid: 0, unpaid: 0 };
+    const m = months[key];
+    if (b.paid) { m.rent += b.rent; m.utilities += b.utilities; m.paid++; }
+    else { m.unpaidAmount += b.rent + b.utilities; m.unpaid++; }
+  });
+  const list = Object.values(months).sort((a, b) => a.key.localeCompare(b.key));   // oldest first
+  list.forEach((m, i) => {
+    m.total = m.rent + m.utilities;
+    const before = i > 0 ? list[i - 1].total : null;          // earnings of the month before
+    m.change = before === null ? null : m.total - before;
+    m.changePct = before ? (m.change / before) * 100 : null;
+  });
+  return list;
+}
+
+// the month with the biggest value of one field (rent, utilities or total); ignores months with 0
+function bestMonth(list, field) {
+  let best = null;
+  list.forEach((m) => { if (m[field] > 0 && (!best || m[field] > best[field])) best = m; });
+  return best;
+}
+
+// "▲ ₱1,200.00 (+8.5%)" in green, "▼ ..." in red
+function changeHTML(m) {
+  if (m.change === null) return '<span class="muted">first month</span>';
+  if (m.change === 0) return '<span class="muted">no change</span>';
+  const up = m.change > 0;
+  const pct = m.changePct === null ? '' : ` (${up ? '+' : ''}${m.changePct.toFixed(1)}%)`;
+  return `<span class="${up ? 'up' : 'down'}">${up ? '▲' : '▼'} ${peso(Math.abs(m.change))}${pct}</span>`;
+}
+
+function renderMonthlyRecord() {
+  const list = monthlyRecord();
+  const table = document.getElementById('record-table');
+  const chips = document.getElementById('record-chips');
+  if (!table || !chips) return;
+  if (!list.length) {
+    chips.innerHTML = '';
+    table.innerHTML = '<div class="empty">Add bills to see your monthly earnings.</div>';
+    return;
+  }
+  const topTotal = bestMonth(list, 'total');
+  const topRent = bestMonth(list, 'rent');
+  const topUtil = bestMonth(list, 'utilities');
+  const chip = (label, m, field) => m
+    ? `<div class="record-chip"><span>${label}</span><b>${esc(monthLabel(m.key))}</b><small>${peso(m[field])}</small></div>` : '';
+  chips.innerHTML = chip('Highest earnings', topTotal, 'total') + chip('Highest rent', topRent, 'rent') + chip('Highest utilities', topUtil, 'utilities');
+
+  const mark = (m, best, field) => (best && best.key === m.key ? `<b class="best">${peso(m[field])}</b>` : peso(m[field]));
+  table.innerHTML = `<table>
+    <thead><tr><th>Month</th><th class="right">Rent</th><th class="right">Utilities</th><th class="right">Total earned</th>
+      <th class="right">Still unpaid</th><th class="right">vs last month</th></tr></thead>
+    <tbody>${[...list].reverse().map((m) => `
+      <tr><td><b>${esc(monthLabel(m.key))}</b><div class="muted small">${m.paid} paid · ${m.unpaid} unpaid</div></td>
+        <td class="right">${mark(m, topRent, 'rent')}</td>
+        <td class="right">${mark(m, topUtil, 'utilities')}</td>
+        <td class="right">${mark(m, topTotal, 'total')}</td>
+        <td class="right">${m.unpaidAmount > 0 ? peso(m.unpaidAmount) : '—'}</td>
+        <td class="right">${changeHTML(m)}</td></tr>`).join('')}
+    </tbody></table>`;
+}
+
+// ---------- PRINTABLE MONTHLY REPORT (same print setup as the receipt) ----------
+function showMonthlyReport() {
+  const list = monthlyRecord();
+  if (!list.length) return toast('No bills yet', 'error');
+  const sum = (field) => list.reduce((t, m) => t + m[field], 0);
+  const overlay = document.createElement('div');
+  overlay.className = 'receipt-overlay';
+  overlay.innerHTML = `
+    <div class="receipt-box report-box">
+      <div class="receipt-paper report-paper" id="receipt-paper">
+        <div class="receipt-head">
+          <h2>${esc(me.dorm_name || 'Dormitory')}</h2>
+          <p>Monthly Earnings Report</p>
+        </div>
+        <div class="receipt-row"><span>Landlord</span><b>${esc(me.full_name)}</b></div>
+        <div class="receipt-row"><span>Printed on</span><b>${esc(receiptDate(todayISO()))}</b></div>
+        <table class="report-table">
+          <thead><tr><th>Month</th><th>Rent</th><th>Utilities</th><th>Total earned</th><th>Unpaid</th><th>vs last month</th></tr></thead>
+          <tbody>${list.map((m) => `
+            <tr><td>${esc(monthLabel(m.key))}</td><td>${peso(m.rent)}</td><td>${peso(m.utilities)}</td>
+              <td><b>${peso(m.total)}</b></td><td>${m.unpaidAmount > 0 ? peso(m.unpaidAmount) : '—'}</td><td>${changeHTML(m)}</td></tr>`).join('')}
+          </tbody>
+          <tfoot><tr><td>All months</td><td>${peso(sum('rent'))}</td><td>${peso(sum('utilities'))}</td>
+            <td>${peso(sum('total'))}</td><td>${peso(sum('unpaidAmount'))}</td><td></td></tr></tfoot>
+        </table>
+        <p class="receipt-note">Earnings = bills marked Paid. "Unpaid" is money still to collect.</p>
+      </div>
+      <div class="receipt-actions">
+        <button type="button" class="btn" id="report-print">Print / Save as PDF</button>
+        <button type="button" class="btn" id="report-close">Close</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const close = () => overlay.remove();
+  overlay.querySelector('#report-close').addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  overlay.querySelector('#report-print').addEventListener('click', () => window.print());
+}
 // ---------- BUTTONS AND EVENTS ----------
 function setupButtons() {
-    document.getElementById('export-summary').addEventListener('click', exportMonthlySummary);
+    document.getElementById('export-summary').addEventListener('click', showMonthlyReport);
   document.getElementById('export-bills').addEventListener('click', exportBills);
   document.querySelector('a[href="#l-feedback"]').addEventListener('click', () => {
   setSeenId(me.id, 'feedback', newestFeedbackId);
@@ -371,11 +476,7 @@ setInterval(loadFeedback, 15000);
     const id = Number(button.dataset.id);
     const action = button.dataset.action;
     if (action === 'toggle-paid') togglePaid(id);
-    if (action === 'delete-bill') deleteBill(id);
-        if (action === 'receipt') {
-      const bill = bills.find((b) => b.id === id);
-      showReceipt(bill, { dorm: me.dorm_name, landlord: me.full_name, student: bill.student_name, room: bill.room_number });
-    }
+     if (action === 'delete-bill') deleteBill(id);
     if (action === 'toggle-moved') toggleMovedOut(id);
     if (action === 'delete-student') deleteStudent(id);
     if (action === 'delete-announcement') deleteAnnouncement(id);

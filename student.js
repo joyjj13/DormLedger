@@ -252,7 +252,104 @@ function exportCSV() {
   link.click();
   URL.revokeObjectURL(link.href);
 }
+// ---------- MONTHLY EXPENSE STATEMENT (a copy the student can show to parents) ----------
+// Builds the paper for ONE month. withList = false gives the short one-page version.
+function statementHTML(ym, withList = true) {
+  const list = expenses.filter((e) => e.expense_date.startsWith(ym))
+    .sort((a, b) => a.expense_date.localeCompare(b.expense_date) || a.id - b.id);
+  const total = list.reduce((sum, e) => sum + e.amount, 0);
+  const allowance = budget.allowance || 0;
+  const left = allowance - total;
+  const shortDate = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
 
+  const byCategory = {};
+  EXPENSE_CATEGORIES.forEach((c) => (byCategory[c] = 0));
+  list.forEach((e) => { const c = normalizeCategory(e.category); byCategory[c] = (byCategory[c] || 0) + e.amount; });
+  // the category with the biggest spending (none if nothing was spent)
+  const topCategory = total > 0 ? Object.keys(byCategory).sort((x, y) => byCategory[y] - byCategory[x])[0] : null;
+
+  return `
+    <div class="receipt-head">
+      <h2>Monthly Expense Statement</h2>
+      <p>${esc(monthLabel(ym))}</p>
+    </div>
+    <div class="receipt-row"><span>Student</span><b>${esc(me.full_name)}</b></div>
+    <div class="receipt-row"><span>Room</span><b>${esc(me.room_number || '—')}</b></div>
+    <div class="receipt-row"><span>Date issued</span><b>${esc(receiptDate(todayISO()))}</b></div>
+
+    <h3>Summary</h3>
+    <table class="statement-table">
+      <tr><td>Monthly allowance</td><td class="r">${allowance > 0 ? peso(allowance) : 'not set'}</td></tr>
+      <tr><td>Total spent</td><td class="r"><b>${peso(total)}</b>${allowance > 0 ? ` (${((total / allowance) * 100).toFixed(0)}%)` : ''}</td></tr>
+      ${allowance > 0 ? `<tr><td>${left >= 0 ? 'Remaining' : 'Over allowance by'}</td><td class="r"><b>${peso(Math.abs(left))}</b></td></tr>` : ''}
+    </table>
+
+    <h3>Where the money went</h3>
+    ${topCategory ? `<p class="statement-top">Biggest spending: <b>${esc(topCategory)}</b> &mdash; ${peso(byCategory[topCategory])} (${((byCategory[topCategory] / total) * 100).toFixed(0)}% of all spending)</p>` : ''}
+    <table class="statement-table">
+      <thead><tr><th>Category</th><th class="r">Amount</th><th class="r">Share</th><th></th></tr></thead>
+      <tbody>${Object.keys(byCategory).map((c) => {
+        const pct = total > 0 ? (byCategory[c] / total) * 100 : 0;
+        return `
+        <tr class="${c === topCategory ? 'top-row' : ''}"><td>${c === topCategory ? '&#9733; ' : ''}${esc(c)}</td><td class="r">${peso(byCategory[c])}</td>
+          <td class="r">${total > 0 ? pct.toFixed(0) + '%' : '—'}</td><td class="bar-text">${'█'.repeat(Math.round(pct / 5))}</td></tr>`;
+      }).join('')}
+      </tbody>
+    </table>
+
+    ${withList ? `
+    <h3>All expenses (${list.length})</h3>
+    <table class="statement-table">
+      <thead><tr><th>Date</th><th>Expense</th><th>Category</th><th class="r">Amount</th></tr></thead>
+      <tbody>${list.length ? list.map((e) => `
+        <tr><td class="nowrap">${shortDate(e.expense_date)}</td><td>${esc(e.name)}</td><td>${esc(normalizeCategory(e.category))}</td><td class="r">${peso(e.amount)}</td></tr>`).join('')
+        : '<tr><td colspan="4">No expenses in this month.</td></tr>'}
+      </tbody>
+      <tfoot><tr><td colspan="3">Total</td><td class="r">${peso(total)}</td></tr></tfoot>
+    </table>` : ''}
+
+    <div class="statement-signs">
+      <div><div class="line"></div><span>${esc(me.full_name)}<br>Student</span></div>
+      <div><div class="line"></div><span>&nbsp;<br>Parent / Guardian</span></div>
+    </div>
+    <p class="receipt-note">Allowance shown is the monthly allowance currently set in DormLedge.</p>`;
+}
+
+// Opens the statement with a month picker. Print / Save as PDF shows only the paper.
+function showExpenseStatement() {
+  if (!expenses.length) return toast('No expenses yet', 'error');
+  const months = [...new Set(expenses.map((e) => e.expense_date.slice(0, 7)))].sort().reverse();
+  const thisMonth = todayISO().slice(0, 7);
+  const overlay = document.createElement('div');
+  overlay.className = 'receipt-overlay';
+  overlay.innerHTML = `
+    <div class="receipt-box statement-box">
+      <div class="statement-bar">
+        <label for="stmt-month">Month</label>
+        <select id="stmt-month">${months.map((m) => `<option value="${m}" ${m === (months.includes(thisMonth) ? thisMonth : months[0]) ? 'selected' : ''}>${esc(monthLabel(m))}</option>`).join('')}</select>
+        <label class="statement-check"><input type="checkbox" id="stmt-list" checked> Include expense list</label>
+      </div>
+      <div class="receipt-paper statement-paper" id="receipt-paper"></div>
+      <div class="receipt-actions">
+        <button type="button" class="btn" id="stmt-print">Print / Save as PDF</button>
+        <button type="button" class="btn" id="stmt-close">Close</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  const select = overlay.querySelector('#stmt-month');
+  const paper = overlay.querySelector('#receipt-paper');
+  const listBox = overlay.querySelector('#stmt-list');
+  const draw = () => { paper.innerHTML = statementHTML(select.value, listBox.checked); };
+  select.addEventListener('change', draw);
+  listBox.addEventListener('change', draw);
+  draw();
+
+  const close = () => overlay.remove();
+  overlay.querySelector('#stmt-close').addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  overlay.querySelector('#stmt-print').addEventListener('click', () => window.print());
+}
 // ---------- ALLOWANCE AND BUDGET TARGETS (pop-up form) ----------
 function openBudgetDialog() {
   document.getElementById('bud-allowance').value = budget.allowance || '';
@@ -294,12 +391,11 @@ async function loadBills() {
     renderCalendar();
     const box = document.getElementById('bill-table');
     if (!bills.length) { box.innerHTML = '<div class="empty">No bills issued to you yet.</div>'; return; }
-    box.innerHTML = `<table>
-      <thead><tr><th>Due date</th><th>Category</th><th>Type</th><th class="right">Amount</th><th>Status</th><th></th></tr></thead>
+        box.innerHTML = `<table>
+      <thead><tr><th>Due date</th><th>Category</th><th>Type</th><th class="right">Amount</th><th>Status</th></tr></thead>
       <tbody>${bills.map((b) => `
           <tr><td>${esc(b.due_date)}</td><td>${esc(billCategory(b))}</td><td>${esc(billType(b))}</td>
-            <td class="right"><b>${peso(billAmount(b))}</b></td><td>${statusPill(b.paid, b.due_date)}</td>
-            <td class="right">${b.paid ? `<button type="button" class="btn btn-small" data-receipt="${b.id}">Receipt</button>` : ''}</td></tr>`).join('')}
+            <td class="right"><b>${peso(billAmount(b))}</b></td><td>${statusPill(b.paid, b.due_date)}</td></tr>`).join('')}
           </tbody></table>`;
 
     // Receipt button (only for paid bills)
@@ -311,7 +407,14 @@ async function loadBills() {
     }));
   } catch (err) { toast(err.message, 'error'); }
 }
-
+// One receipt that lists every bill marked Paid
+async function openReceipt() {
+  const paid = myBills.filter((b) => b.paid);
+  if (!paid.length) return toast('No paid bills yet', 'error');
+  let card = {};
+  try { card = await api('GET', '/contact'); } catch (err) { /* the receipt still works without it */ }
+  showReceiptAll(paid, { dorm: card.dorm_name, landlord: card.landlord_name, student: me.full_name, room: me.room_number, studentId: me.id });
+}
 // ---------- ANNOUNCEMENTS ----------
 async function loadAnnouncements() {
   try {
@@ -506,7 +609,8 @@ function setupButtons() {
   document.getElementById('logout-btn').addEventListener('click', logout);
   document.getElementById('open-budget').addEventListener('click', openBudgetDialog);
   document.getElementById('edit-targets').addEventListener('click', openBudgetDialog);
-  document.getElementById('export-csv').addEventListener('click', exportCSV);
+  document.getElementById('export-csv').addEventListener('click', showExpenseStatement);
+    document.getElementById('receipt-all').addEventListener('click', openReceipt);
   document.getElementById('search').addEventListener('input', renderExpenses);
   document.getElementById('expense-form').addEventListener('submit', saveExpense);
   document.getElementById('expense-category').addEventListener('change', (e) => fillExpenseTypes(e.target.value, ''));

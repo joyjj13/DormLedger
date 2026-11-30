@@ -70,9 +70,13 @@
       <section id="l-analytics" class="section card">
                 <div class="card-head">
           <h2>Monthly rent &amp; utilities</h2>
-          <button class="btn" id="export-summary"><span data-icon="download"></span> Monthly report (CSV)</button>
+<button class="btn" id="export-summary"><span data-icon="receipt"></span> Print / Save report</button>
         </div>
         <div class="chart-box" id="monthly-box"><canvas id="chart-monthly"></canvas></div>
+      <h3 class="record-title">Monthly earnings record</h3>
+<div id="record-chips" class="record-chips"></div>
+<div class="table-wrap" id="record-table"></div>
+<p class="muted record-note">Earnings count only bills marked <b>Paid</b>. The latest month can still grow as tenants pay.</p>
       </section>
 
       <section class="grid-2">
@@ -112,8 +116,8 @@
         <div class="card-head">
             <h2>Tenant bills</h2>
           <div class="toolbar">
-            <select id="export-month" style="width:auto"></select>
-            <button class="btn" id="export-bills"><span data-icon="download"></span> Bills (CSV)</button>
+            <select id="export-month" style="width:auto; display:none"></select>
+<button class="btn" id="export-bills" style="display:none"><span data-icon="download"></span> Bills (CSV)</button>
           </div>
           <div class="filter-tabs" id="bill-filter">
             <button data-filter="all" class="active">all</button>

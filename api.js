@@ -300,7 +300,55 @@ const ICONS = {
   undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   check: '<path d="M5 13l4 4L19 7"/>',
 };
+// ONE receipt for ALL the bills a student has already paid.
+// paidBills = every bill with paid = 1.   info = { dorm, landlord, student, room, studentId }
+function showReceiptAll(paidBills, info) {
+  const list = [...paidBills].sort((a, b) => (a.paid_at || a.due_date).localeCompare(b.paid_at || b.due_date));
+  const total = list.reduce((sum, b) => sum + billAmount(b), 0);
+  const receiptNo = 'DL-' + String(info.studentId || 0).padStart(5, '0') + '-' + todayISO().replace(/-/g, '');
+  const overlay = document.createElement('div');
+  overlay.className = 'receipt-overlay';
+  overlay.innerHTML = `
+    <div class="receipt-box wide">
+      <div class="receipt-paper wide" id="receipt-paper">
+        <div class="receipt-head">
+          <h2>${esc(info.dorm || 'Dormitory')}</h2>
+          <p>Official Receipt</p>
+        </div>
+        <div class="receipt-row"><span>Receipt No.</span><b>${receiptNo}</b></div>
+        <div class="receipt-row"><span>Date issued</span><b>${esc(receiptDate(todayISO()))}</b></div>
+        <div class="receipt-row"><span>Received from</span><b>${esc(info.student)}</b></div>
+        <div class="receipt-row"><span>Room</span><b>${esc(info.room || '—')}</b></div>
+        <table class="receipt-list">
+          <thead><tr><th>Date paid</th><th>Payment</th><th class="r">Amount</th></tr></thead>
+          <tbody>${list.map((b) => `
+            <tr><td>${esc(receiptDate(b.paid_at || b.due_date))}</td>
+              <td>${esc(billCategory(b))}${billType(b) !== '—' && billType(b) !== billCategory(b) ? ' · ' + esc(billType(b)) : ''}</td>
+              <td class="r">${peso(billAmount(b))}</td></tr>`).join('')}
+          </tbody>
+        </table>
+                <div class="receipt-total">
+          <span>Total paid (${list.length} bill${list.length === 1 ? '' : 's'})</span><b>${peso(total)}</b>
+          <div class="receipt-stamp">PAID</div>
+        </div>
+        <div class="receipt-sign">
+          <div class="line"></div>
+          <span>${esc(info.landlord || 'Landlord')}<br>Landlord / Authorized signature</span>
+        </div>
+        <p class="receipt-note">Thank you! Please keep this receipt for your records.</p>
+      </div>
+      <div class="receipt-actions">
+        <button type="button" class="btn" id="receipt-print">Print / Save as PDF</button>
+        <button type="button" class="btn" id="receipt-close">Close</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
 
+  const close = () => overlay.remove();
+  overlay.querySelector('#receipt-close').addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  overlay.querySelector('#receipt-print').addEventListener('click', () => window.print());
+}
 // icon('check') gives back the drawing, ready to put inside HTML text
 function icon(name) {
   return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;

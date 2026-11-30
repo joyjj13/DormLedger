@@ -603,3 +603,70 @@ dialog::backdrop {
 .dot-upcoming { background: var(--yellow); }
 .dot-paid { background: var(--green); }
 .dot-overdue { background: var(--red); }
+/* ---------- MONTHLY EARNINGS RECORD ---------- */
+.record-title { margin: 22px 0 10px; font-size: 16px; }
+.record-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.record-chip { flex: 1 1 160px; padding: 10px 14px; background: var(--card-soft); border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; gap: 2px; }
+.record-chip span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+.record-chip b { font-size: 16px; }
+.record-chip small { color: var(--muted); font-size: 13px; }
+.record-note { margin-top: 10px; font-size: 12px; }
+.best { color: var(--green); }
+.best::before { content: "★ "; }
+.up { color: var(--green); font-weight: 700; }
+.down { color: var(--red); font-weight: 700; }
+.small { font-size: 12px; font-weight: 400; }
+
+/* printable monthly report */
+.report-box { max-width: 760px; }
+.report-paper { font-family: inherit; }
+.report-table { width: 100%; min-width: 0; margin-top: 14px; font-size: 12.5px; }
+.report-table th, .report-table td { padding: 6px 6px; text-align: right; border-bottom: 1px solid #d9c9b8; }
+.report-table th:first-child, .report-table td:first-child { text-align: left; }
+.report-table tfoot td { font-weight: 800; border-top: 2px solid #2b211a; border-bottom: none; }
+@media print {
+  #receipt-paper.report-paper { max-width: 100%; }
+}
+/* ---------- RECEIPT: one receipt for all paid bills ---------- */
+.receipt-box.wide { max-width: 540px; }
+.receipt-list { width: 100%; min-width: 0; margin-top: 12px; font-size: 13px; border-collapse: collapse; }
+.receipt-list th, .receipt-list td { padding: 6px 4px; text-align: left; border-bottom: 1px dashed #b9a794; }
+.receipt-list th { color: #6b5a4c; }
+.receipt-list .r { text-align: right; }
+/* PAID stamp: bottom-right of the total line, partly over the amount (like a real stamp) */
+.receipt-paper.wide .receipt-total { position: relative; }
+.receipt-paper.wide .receipt-stamp {
+  top: 30%; right: 0;
+  padding: 3px 16px; font-size: 32px; letter-spacing: 4px; border-width: 4px;
+  transform: rotate(-12deg);
+}
+@media print {
+  #receipt-paper.wide { max-width: 100%; }
+}
+/* ---------- MONTHLY EXPENSE STATEMENT ---------- */
+/* long papers: start at the top and scroll, instead of being cut off */
+.receipt-overlay { align-items: flex-start; }
+.receipt-overlay .receipt-box { margin: auto; }
+.statement-box { width: 100%; max-width: 640px; }
+.statement-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: #fff; font-weight: 600; }
+.statement-bar select { width: auto; }
+.statement-paper { font-family: inherit; }
+.statement-paper h3 { margin: 18px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #6b5a4c; }
+.statement-table { width: 100%; min-width: 0; font-size: 13px; border-collapse: collapse; }
+.statement-table th, .statement-table td { padding: 5px 4px; text-align: left; border-bottom: 1px dashed #b9a794; }
+.statement-table th { font-size: 11px; color: #6b5a4c; }
+.statement-table .r { text-align: right; }
+.statement-table tfoot { display: table-row-group; }   /* total shows once, at the end */
+.statement-table tfoot td { font-weight: 800; border-top: 2px solid #2b211a; border-bottom: none; }
+.statement-signs { display: flex; gap: 30px; margin-top: 36px; }
+.statement-signs > div { flex: 1; text-align: center; font-size: 12px; }
+.statement-signs .line { border-top: 1px solid #2b211a; margin-bottom: 6px; }
+.statement-bar label { color: #fff; margin: 0; }
+.statement-check { margin-left: auto; display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+.statement-check input { width: auto; }
+.statement-top { margin: 0 0 8px; font-size: 13px; }
+.statement-table .top-row td { font-weight: 800; }
+.bar-text { color: #71816A; font-size: 12px; letter-spacing: 1px; white-space: nowrap; }
+@media print {
+  #receipt-paper.statement-paper { max-width: 100%; }
+}
