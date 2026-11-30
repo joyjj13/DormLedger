@@ -1,25 +1,25 @@
-/* =========================================
-   DORMLEDGER - MOCHA CABIN LANDING PAGE
-   landing.css - index.html only
+
+/*=========================================
+   DORMLEDGER - DARK MOCHA LANDING PAGE
+   landing.css - para lang sa index.html
 ========================================= */
 
-/* 1. COLORS */
+/* ----- 1. COLORS ----- */
 body.lp {
-  --lp-ink: #49372C;
-  --lp-text: #49372C;
-  --lp-muted: #7A604A;
-  --lp-brown: #8E694C;
+  --lp-ink: #FFF5E9;
+  --lp-text: #FFF5E9;
+  --lp-muted: #E0CBB8;
+  --lp-brown: #A87950;
   --lp-green: #71816A;
-  --lp-line: #D8C5B3;
-  --lp-card: #FFFCF8;
-  --lp-card-border: #D8C5B3;
+  --lp-line: rgba(239, 219, 198, 0.3);
+  --lp-card: #F3E7D9;
+  --lp-card-border: #D8BFA7;
   --lp-white: #FFFCF8;
-  --lp-tan: #EDE2D6;
-  --lp-circle: #EDE2D6;
+  --lp-tan: #E8D3BD;
+  --lp-circle: #E8D3BD;
 
   margin: 0;
-  min-height: 100vh;
-  background: #2D2119;
+  background: #2B1D16;
   color: var(--lp-text);
 }
 
@@ -28,31 +28,26 @@ body.lp {
   color: inherit;
 }
 
-/* 2. PAGE BACKGROUND */
+/* ----- 2. DARK MOCHA BACKGROUND ----- */
 .lp-page {
   max-width: none;
-  margin: 0 auto;
+  margin: 24px auto;
   padding: 26px 8% 38px;
-  min-height: 100vh;
 
-  background:
-    linear-gradient(
-      rgba(35, 24, 17, 0.68),
-      rgba(35, 24, 17, 0.72)
-    ),
-    url("../../images/dormledger-cabin.jpg");
-
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
+  background: linear-gradient(
+    135deg,
+    #2B1D16 0%,
+    #3B261B 35%,
+    #4A3022 65%,
+    #2B1D16 100%
+  );
 
   border: none;
-  border-radius: 0;
+  border-radius: 24px;
   box-shadow: none;
 }
 
-/* 3. NAVIGATION */
+/* ----- 3. NAVIGATION ----- */
 .lp-nav {
   display: flex;
   align-items: center;
@@ -65,9 +60,7 @@ body.lp {
   align-items: center;
   gap: 10px;
   font-size: 30px;
-  font-weight: 800;
-  color: #FFF8EF;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  color: #FFF3E5;
 }
 
 .lp-brand img {
@@ -78,7 +71,7 @@ body.lp {
 
 .lp-brand em {
   font-style: normal;
-  color: #D6B18A;
+  color: #D9B995;
 }
 
 .lp-actions {
@@ -89,16 +82,17 @@ body.lp {
 
 .lp-link {
   font-weight: 600;
-  color: #FFF8EF;
+  color: #FFF3E5;
 }
 
 .lp a.lp-btn,
 .lp a.lp-link {
-  padding: 9px 18px;
+  padding: 7px 18px;
   border-radius: 980px;
   font-weight: 700;
-  font-size: 16px;
-  color: #FFF8EF;
+  font-size: 18px;
+  color: #39271C;
+  background: #E8D3BD;
   transition:
     background 0.2s,
     color 0.2s,
@@ -106,30 +100,16 @@ body.lp {
     box-shadow 0.2s;
 }
 
-.lp a.lp-btn {
-  background: #A77B5A;
-  border: 1px solid #C49A78;
-  color: #FFFFFF;
-  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.2);
-}
-
-.lp a.lp-link {
-  background: rgba(255, 252, 248, 0.12);
-  border: 1px solid rgba(255, 252, 248, 0.25);
-}
-
-.lp a.lp-btn:hover {
-  background: #8B6248;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-}
-
+/* Hover buttons */
+.lp a.lp-btn:hover,
 .lp a.lp-link:hover {
-  background: rgba(255, 252, 248, 0.22);
+  background: #C69A72;
+  color: #2B1D16;
   transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
 }
 
-/* 4. HEADLINE + DIVIDER */
+/* ----- 4. HEADLINE + DIVIDER ----- */
 .lp-intro {
   text-align: center;
   margin: 22px auto 18px;
@@ -139,23 +119,23 @@ body.lp {
   margin: 0;
   font-size: clamp(30px, 4.4vw, 52px);
   line-height: 1.1;
-  color: #FFF8EF;
-  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+  color: #FFF8F0;
 }
 
 .lp-intro p {
   margin: 10px 0 0;
   font-size: 16px;
-  color: #F0E2D4;
+  color: #E0CBB8;
 }
 
 .lp-divider {
   border: none;
-  border-top: 1px solid rgba(255, 248, 239, 0.35);
+  border-top: 1px solid rgba(239, 219, 198, 0.3);
+  opacity: 0.8;
   margin: 22px 8% 30px;
 }
 
-/* 5. HERO - TWO COLUMNS */
+/* ----- 5. HERO - TWO COLUMNS ----- */
 .lp-hero {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
@@ -173,16 +153,15 @@ body.lp {
 }
 
 .lp-art img {
-  transform: scale(1.12);
+  transform: scale(1.1);
   transform-origin: center;
   display: block;
   width: 100%;
   height: auto;
   mix-blend-mode: normal;
-  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.25));
 }
 
-/* 6. TWO FEATURE CARDS */
+/* ----- 6. TWO CARDS ----- */
 .lp-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -191,12 +170,12 @@ body.lp {
 }
 
 .lp-card {
-  background: #FFFCF8;
+  background: #F3E7D9;
   color: #49372C;
-  border: 1px solid #D8C5B3;
+  border: 1px solid #D8BFA7;
   border-radius: 20px;
   padding: 20px;
-  box-shadow: 0 14px 32px rgba(25, 16, 10, 0.25);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
 }
 
 .lp-card:nth-child(2) {
@@ -207,7 +186,7 @@ body.lp {
   margin: 0 0 8px;
   font-size: 16px;
   font-weight: 700;
-  color: #8E694C;
+  color: #49372C;
 }
 
 .lp-card h2 {
@@ -244,22 +223,21 @@ body.lp {
   font-weight: 800;
 }
 
-/* 7. MINI DASHBOARD */
+/* ----- 7. MINI DASHBOARD ----- */
 .lp-dash {
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid #D8C5B3;
+  border: 1px solid #D8BFA7;
   background: #FFFCF8;
   color: #49372C;
 }
 
 .lp-dash-head {
-  background: #EDE2D6;
+  background: #E8D3BD;
   color: #49372C;
   font-size: 16px;
   font-weight: 700;
   padding: 8px 14px;
-  border-bottom: 1px solid #D8C5B3;
 }
 
 .lp-dash-body {
@@ -279,7 +257,6 @@ body.lp {
   font-size: 28px;
   color: #49372C;
   margin: 2px 0;
-  font-weight: 800;
 }
 
 .lp-stats {
@@ -300,7 +277,7 @@ body.lp {
   gap: 8px;
   padding: 8px 0 0;
   margin-top: 8px;
-  border-top: 1px solid #D8C5B3;
+  border-top: 1px solid #D8BFA7;
   color: #49372C;
 }
 
@@ -312,7 +289,7 @@ body.lp {
   color: #71816A;
 }
 
-/* 8. ONE PLATFORM + PERKS */
+/* ----- 8. ONE PLATFORM + FOUR PERKS ----- */
 .lp-one {
   text-align: center;
   margin-top: 34px;
@@ -321,14 +298,13 @@ body.lp {
 .lp-one h2 {
   margin: 0;
   font-size: 28px;
-  color: #FFF8EF;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  color: #FFF8F0;
 }
 
 .lp-one p {
   margin: 6px 0 16px;
   font-size: 18px;
-  color: #F0E2D4;
+  color: #E0CBB8;
 }
 
 .lp-perks {
@@ -338,7 +314,7 @@ body.lp {
   gap: 12px 26px;
   font-size: 13px;
   font-weight: 600;
-  color: #FFF8EF;
+  color: #FFF3E5;
 }
 
 .lp-perks div {
@@ -352,12 +328,11 @@ body.lp {
   font-size: 22px;
 }
 
-/* 9. FEATURES */
+/* ----- 9. FEATURES ----- */
 .lp-features {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   margin: 40px 0 0;
-  gap: 0;
 }
 
 .lp-feature {
@@ -366,11 +341,12 @@ body.lp {
 }
 
 .lp-feature + .lp-feature {
-  border-left: 1px solid rgba(255, 248, 239, 0.3);
+  border-left: 1px solid rgba(239, 219, 198, 0.3);
 }
 
 .lp-circle {
   color: #764928;
+  text-shadow: none;
   width: 78px;
   height: 78px;
   margin: 0 auto 12px;
@@ -378,33 +354,23 @@ body.lp {
   display: grid;
   place-items: center;
   font-size: 34px;
-  background: #EDE2D6;
+  background: #E8D3BD;
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
-}
-
-.lp-circle svg {
-  width: 38px;
-  height: 38px;
-}
-
-.lp-circle svg.wide {
-  width: 42px;
 }
 
 .lp-feature h3 {
   margin: 0 0 4px;
   font-size: 21px;
-  color: #FFF8EF;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  color: #FFF8F0;
 }
 
 .lp-feature p {
   margin: 0;
   font-size: 14px;
-  color: #F0E2D4;
+  color: #E0CBB8;
 }
 
-/* 10. TABLET */
+/* ----- 10. TABLET ----- */
 @media (max-width: 1000px) {
   .lp-hero {
     grid-template-columns: 1fr;
@@ -415,14 +381,9 @@ body.lp {
     max-width: 460px;
     margin: 0 auto;
   }
-
-  .lp-art img {
-    transform: none;
-    width: 100%;
-  }
 }
 
-/* 11. PHONE */
+/* ----- 11. PHONE ----- */
 @media (max-width: 700px) {
   .lp-card:nth-child(2) {
     margin-top: 0;
@@ -432,12 +393,9 @@ body.lp {
     margin: 0;
     padding: 16px 16px 24px;
     border-radius: 0;
-    background-attachment: scroll;
-    background-position: center;
   }
 
   .lp-nav {
-    align-items: flex-start;
     flex-wrap: wrap;
   }
 
@@ -456,8 +414,8 @@ body.lp {
 
   .lp a.lp-btn,
   .lp a.lp-link {
-    padding: 8px 13px;
-    font-size: 14px;
+    font-size: 15px;
+    padding: 7px 13px;
   }
 
   .lp-cards {
@@ -471,15 +429,22 @@ body.lp {
 
   .lp-feature + .lp-feature {
     border-left: none;
-    border-top: 1px solid rgba(255, 248, 239, 0.3);
+    border-top: 1px solid rgba(239, 219, 198, 0.3);
     padding-top: 26px;
   }
 
-  .lp-one h2 {
-    font-size: 24px;
+  .lp-art img {
+    transform: none;
+    width: 100%;
   }
+}
 
-  .lp-one p {
-    font-size: 16px;
-  }
+/* ----- 12. FEATURE ICONS ----- */
+.lp-circle svg {
+  width: 38px;
+  height: 38px;
+}
+
+.lp-circle svg.wide {
+  width: 42px;
 }
