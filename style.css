@@ -685,3 +685,9 @@ dialog::backdrop {
 :root { --brand-dorm: #2a1c0c; --brand-ledger: #59702c; }
 .brand, .mobile-title { color: var(--brand-dorm); }
 .brand em, .mobile-title em { font-style: normal; color: var(--brand-ledger); }
+/* ---------- "Are you sure?" pop-up ---------- */
+.confirm-overlay { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(45, 32, 24, 0.55); }
+.confirm-box { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35); }
+.confirm-box h3 { margin: 0 0 8px; font-size: 18px; }
+.confirm-box p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }

@@ -145,7 +145,8 @@ function statusPill(paid, dueDate) {
 }
 
 // Small message at the bottom-right of the screen
-function toast(message, type) {
+function toast(message, type) 
+{
   let area = document.getElementById('toast-area');
   if (!area) {
     area = document.createElement('div');
@@ -158,7 +159,31 @@ function toast(message, type) {
   area.appendChild(box);
   setTimeout(() => box.remove(), 3500);
 }
+// "Are you sure?" pop-up (replaces the browser's "localhost says" box). Gives back true or false.
+function confirmDialog(message, okText = 'Delete') {
+  return new Promise((resolve) => {
+    const overlay = document.createElement('div');
+    overlay.className = 'confirm-overlay';
+    overlay.innerHTML = `
+      <div class="confirm-box" role="dialog" aria-modal="true">
+        <h3>Are you sure?</h3>
+        <p>${esc(message)}</p>
+        <div class="confirm-actions">
+          <button type="button" class="btn" id="confirm-no">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirm-yes">${esc(okText)}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
 
+    const onKey = (e) => { if (e.key === 'Escape') done(false); };
+    const done = (answer) => { document.removeEventListener('keydown', onKey); overlay.remove(); resolve(answer); };
+    document.addEventListener('keydown', onKey);
+    overlay.querySelector('#confirm-no').addEventListener('click', () => done(false));
+    overlay.querySelector('#confirm-yes').addEventListener('click', () => done(true));
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) done(false); });
+    overlay.querySelector('#confirm-no').focus();
+  });
+}
 // Fill a <select> dropdown with options from a list
 function fillSelect(selectId, list, selected) {
   document.getElementById(selectId).innerHTML = list

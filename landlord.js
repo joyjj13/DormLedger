@@ -128,7 +128,7 @@ async function togglePaid(id) {
 }
 
 async function deleteBill(id) {
-  if (!confirm('Delete this bill?')) return;
+  if (!(await confirmDialog('Delete this bill?'))) return;
   try {
     await api('DELETE', '/bills/' + id);
     toast('Bill deleted');
@@ -178,7 +178,7 @@ async function toggleMovedOut(id) {
 
 async function deleteStudent(id) {
   const student = students.find((s) => s.id === id);
-  if (!confirm(`Permanently delete ${student.full_name}'s account and all their data?`)) return;
+  if (!(await confirmDialog(`Permanently delete ${student.full_name}'s account and all their data?`))) return;
   try {
     await api('DELETE', '/students/' + id);
     toast('Student account deleted');
@@ -221,7 +221,7 @@ async function postAnnouncement(event) {
 }
 
 async function deleteAnnouncement(id) {
-  if (!confirm('Delete this announcement?')) return;
+  if (!(await confirmDialog('Delete this announcement?'))) return;
   try {
     await api('DELETE', '/announcements/' + id);
     loadAnnouncements();

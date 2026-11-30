@@ -158,7 +158,7 @@ async function saveExpense(event) {
 
 async function deleteExpense(id) {
   const expense = expenses.find((e) => e.id === id);
-  if (!confirm(`Delete "${expense.name}"?`)) return;
+  if (!(await confirmDialog(`Delete "${expense.name}"?`))) return;
   try {
     await api('DELETE', '/expenses/' + id);
     if (editingId === id) resetExpenseForm();
@@ -581,7 +581,7 @@ async function toggleSchedulePaid(id) {
 }
 
 async function deleteSchedule(id) {
-  if (!confirm('Delete this payment schedule?')) return;
+  if (!(await confirmDialog('Delete this payment schedule?'))) return;
   try {
     await api('DELETE', '/schedule/' + id);
     toast('Payment schedule deleted');
