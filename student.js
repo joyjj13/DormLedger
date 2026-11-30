@@ -237,23 +237,8 @@ function renderAlert(r) {
   }
 }
 
-// Download the shown expenses as a .csv file (opens in Excel)
-function exportCSV() {
-  const list = filteredExpenses();
-  if (!list.length) return toast('No expenses to export', 'error');
-  const quote = (text) => `"${String(text).replace(/"/g, '""')}"`;
-  const lines = ['Date,Expense,Category,Amount'];
-  list.forEach((e) => lines.push([e.expense_date, quote(e.name), normalizeCategory(e.category), e.amount.toFixed(2)].join(',')));
 
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = `dormledge-expenses-${todayISO()}.csv`;
-  link.click();
-  URL.revokeObjectURL(link.href);
-}
 // ---------- MONTHLY EXPENSE STATEMENT (a copy the student can show to parents) ----------
-// Builds the paper for ONE month. withList = false gives the short one-page version.
 function statementHTML(ym, withList = true) {
   const list = expenses.filter((e) => e.expense_date.startsWith(ym))
     .sort((a, b) => a.expense_date.localeCompare(b.expense_date) || a.id - b.id);
@@ -265,9 +250,14 @@ function statementHTML(ym, withList = true) {
   const byCategory = {};
   EXPENSE_CATEGORIES.forEach((c) => (byCategory[c] = 0));
   list.forEach((e) => { const c = normalizeCategory(e.category); byCategory[c] = (byCategory[c] || 0) + e.amount; });
-  // the category with the biggest spending (none if nothing was spent)
+  
   const topCategory = total > 0 ? Object.keys(byCategory).sort((x, y) => byCategory[y] - byCategory[x])[0] : null;
-
+  const byDate = [];
+  list.forEach((e) => {
+    const last = byDate[byDate.length - 1];
+    if (last && last.date === e.expense_date) last.items.push(e);
+    else byDate.push({ date: e.expense_date, items: [e] });
+  });
   return `
     <div class="receipt-head">
       <h2>Monthly Expense Statement</h2>
@@ -297,24 +287,24 @@ function statementHTML(ym, withList = true) {
       </tbody>
     </table>
 
-    ${withList ? `
+        ${withList ? `
     <h3>All expenses (${list.length})</h3>
     <table class="statement-table">
-      <thead><tr><th>Date</th><th>Expense</th><th>Category</th><th class="r">Amount</th></tr></thead>
-      <tbody>${list.length ? list.map((e) => `
-        <tr><td class="nowrap">${shortDate(e.expense_date)}</td><td>${esc(e.name)}</td><td>${esc(normalizeCategory(e.category))}</td><td class="r">${peso(e.amount)}</td></tr>`).join('')
-        : '<tr><td colspan="4">No expenses in this month.</td></tr>'}
+      <thead><tr><th>Expense</th><th>Category</th><th class="r">Amount</th></tr></thead>
+      <tbody>${list.length ? byDate.map((g) => `
+        <tr class="date-row"><td colspan="3">${shortDate(g.date)}</td></tr>
+        ${g.items.map((e) => `<tr><td>${esc(e.name)}</td><td>${esc(normalizeCategory(e.category))}</td><td class="r">${peso(e.amount)}</td></tr>`).join('')}`).join('')
+        : '<tr><td colspan="3">No expenses in this month.</td></tr>'}
       </tbody>
-      <tfoot><tr><td colspan="3">Total</td><td class="r">${peso(total)}</td></tr></tfoot>
+      <tfoot><tr><td colspan="2">Total</td><td class="r">${peso(total)}</td></tr></tfoot>
     </table>` : ''}
 
     <div class="statement-signs">
       <div><div class="line"></div><span>${esc(me.full_name)}<br>Student</span></div>
       <div><div class="line"></div><span>&nbsp;<br>Parent / Guardian</span></div>
     </div>
-    <p class="receipt-note">Allowance shown is the monthly allowance currently set in DormLedge.</p>`;
+    <p class="receipt-note">Allowance shown is the monthly allowance currently set in DormLedger.</p>`;
 }
-
 // Opens the statement with a month picker. Print / Save as PDF shows only the paper.
 function showExpenseStatement() {
   if (!expenses.length) return toast('No expenses yet', 'error');

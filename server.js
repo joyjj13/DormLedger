@@ -65,7 +65,7 @@ const START_PORT = Number(process.env.PORT) || 3000;
 
 function startServer(port) {
   const server = app.listen(port, () => {
-    console.log(`DormLedge is running!  Open http://localhost:${port}`);
+    console.log(`DormLedger is running!  Open http://localhost:${port}`);
   });
   server.on('error', (err) => {
     if (err.code === 'EADDRINUSE' && port < START_PORT + 10) {

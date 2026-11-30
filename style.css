@@ -1,5 +1,5 @@
 /* ============================================================
-   style.css - ALL the styling of DormLedger (plain CSS, no frameworks)
+   style.css - ALL the styling of DormLedgerr (plain CSS, no frameworks)
    REQUIREMENT: CSS + Responsive design for multiple devices
 
    Sections:
@@ -666,7 +666,22 @@ dialog::backdrop {
 .statement-check input { width: auto; }
 .statement-top { margin: 0 0 8px; font-size: 13px; }
 .statement-table .top-row td { font-weight: 800; }
+.statement-table .date-row td { padding-top: 9px; font-weight: 700; font-size: 12px; color: #6b5a4c; background: #f3ece3; border-bottom: none; }
 .bar-text { color: #71816A; font-size: 12px; letter-spacing: 1px; white-space: nowrap; }
 @media print {
   #receipt-paper.statement-paper { max-width: 100%; }
 }
+/* so no blank pages */
+@media print {
+  body > *:not(.receipt-overlay) { display: none !important; }
+  .receipt-overlay { display: block !important; position: static !important; background: none; padding: 0; overflow: visible; }
+  .receipt-box, .statement-box { width: 100%; margin: 0; }
+  #receipt-paper { position: relative !important; left: auto; top: auto; border: none; }
+  .statement-bar, .receipt-actions { display: none !important; }
+  .statement-table tr, .statement-signs { break-inside: avoid; }
+  .statement-table thead { display: table-header-group; }
+}
+/*DormLedger wordmark- */
+:root { --brand-dorm: #2a1c0c; --brand-ledger: #59702c; }
+.brand, .mobile-title { color: var(--brand-dorm); }
+.brand em, .mobile-title em { font-style: normal; color: var(--brand-ledger); }

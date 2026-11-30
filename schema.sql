@@ -1,5 +1,5 @@
 -- ============================================================
--- DormLedge database tables (SQLite)
+-- DormLedger database tables (SQLite)
 -- REQUIREMENT: Back-end data storage handled by the server
 -- This file runs every time the server starts. "IF NOT EXISTS"
 -- means existing data is never erased.
