@@ -8,8 +8,8 @@
 // ============================================================
 
 // Chart colors/text for the dark theme
-Chart.defaults.color = '#806B5A';
-Chart.defaults.borderColor = 'rgba(73, 55, 44, 0.12)';
+Chart.defaults.color = cssColor('--muted');
+Chart.defaults.borderColor = cssColor('--border');
 Chart.defaults.font.family = '"Segoe UI", system-ui, sans-serif';
 
 // We remember each chart so we can delete the old one before drawing a new one
@@ -47,7 +47,7 @@ function drawCategoryChart(canvasId, byCategory) {
     type: 'pie',
     data: {
       labels: names,
-      datasets: [{ data: names.map((c) => byCategory[c]), backgroundColor: names.map((c) => CATEGORY_COLORS[c]), borderWidth: 2, borderColor: '#FFFCF8' }],
+      datasets: [{ data: names.map((c) => byCategory[c]), backgroundColor: names.map((c) => CATEGORY_COLORS[c]), borderWidth: 2, borderColor: cssColor('--card') }],
     },
     options: {
     maintainAspectRatio: false,
@@ -63,8 +63,8 @@ function drawTargetChart(canvasId, targets, byCategory) {
     data: {
       labels: EXPENSE_CATEGORIES,
       datasets: [
-        { label: 'Target', data: EXPENSE_CATEGORIES.map((c) => targets[c] || 0), backgroundColor: '#965e0f', borderRadius: 4 },
-        { label: 'Actual', data: EXPENSE_CATEGORIES.map((c) => byCategory[c] || 0), backgroundColor: '#583506', borderRadius: 4 },
+        { label: 'Target', data: EXPENSE_CATEGORIES.map((c) => targets[c] || 0), backgroundColor: cssColor('--chart-2'), borderRadius: 4 },
+        { label: 'Actual', data: EXPENSE_CATEGORIES.map((c) => byCategory[c] || 0), backgroundColor: cssColor('--chart-1'), borderRadius: 4 },
       ],
     },
     options: { maintainAspectRatio: false, plugins: { tooltip: pesoTooltip, legend: { position: 'bottom' } } },
@@ -77,7 +77,7 @@ function drawTrendChart(canvasId, trend) {
     type: 'line',
     data: {
       labels: trend.map((t) => t.day),
-      datasets: [{ label: 'Spent', data: trend.map((t) => t.amount), borderColor: '#a57c3e', backgroundColor: 'rgba(227, 169, 77, 0.65)', fill: true, tension: 0.3 }],
+      datasets: [{ label: 'Spent', data: trend.map((t) => t.amount), borderColor: cssColor('--chart-1'), backgroundColor: cssColor('--primary-soft'), fill: true, tension: 0.3 }],
     },
     options: {
       maintainAspectRatio: false,
@@ -97,7 +97,7 @@ function drawMonthlyChart(canvasId, monthly) {
         {
           label: 'Rent',
           data: monthly.map((m) => m.rent),
-          backgroundColor: '#6f4609',
+          backgroundColor: cssColor('--chart-1'),
           borderRadius: 4,
           order: 1,                    // bigger number = drawn first (behind the line)
           yAxisID: 'y',                // uses the LEFT axis
@@ -106,9 +106,9 @@ function drawMonthlyChart(canvasId, monthly) {
           type: 'line',                // ...but this dataset is drawn as a line
           label: 'Utilities',
           data: monthly.map((m) => m.utilities),
-          borderColor: '#b59261',      // line color
-          backgroundColor: '#c59250',  // color inside the dots
-          pointBorderColor: '#ad711d', // color of the dot edge
+          borderColor: cssColor('--chart-2'),     // line color
+          backgroundColor: cssColor('--chart-2'),  // color inside the dots
+          pointBorderColor: cssColor('--card'), // color of the dot edge
           borderWidth: 3,
           pointRadius: 6,              // size of the dots
           pointBorderWidth: 3,

@@ -86,6 +86,7 @@ function renderBills() {
         <td class="right"><b>${peso(billAmount(b))}</b></td>
         <td>${statusPill(b.paid, b.due_date)}</td>
         <td class="right nowrap">
+         ${b.paid ? `<button class="btn btn-small" data-action="receipt" data-id="${b.id}">Receipt</button>` : ''}
           <button class="btn btn-small" data-action="toggle-paid" data-id="${b.id}">${b.paid ? '↩ Mark unpaid' : '✔ Mark paid'}</button>
           <button class="btn btn-small btn-danger" data-action="delete-bill" data-id="${b.id}">Delete</button>
         </td>
@@ -371,6 +372,10 @@ setInterval(loadFeedback, 15000);
     const action = button.dataset.action;
     if (action === 'toggle-paid') togglePaid(id);
     if (action === 'delete-bill') deleteBill(id);
+        if (action === 'receipt') {
+      const bill = bills.find((b) => b.id === id);
+      showReceipt(bill, { dorm: me.dorm_name, landlord: me.full_name, student: bill.student_name, room: bill.room_number });
+    }
     if (action === 'toggle-moved') toggleMovedOut(id);
     if (action === 'delete-student') deleteStudent(id);
     if (action === 'delete-announcement') deleteAnnouncement(id);

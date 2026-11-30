@@ -45,12 +45,20 @@ function normalizeCategory(category) {
 const FEEDBACK_CATEGORIES = ['Maintenance', 'Facilities', 'Cleanliness', 'Management', 'WiFi & Utilities', 'General'];
 const ANNOUNCEMENT_TAGS = ['General', 'Maintenance', 'Payment', 'Rules', 'Urgent', 'Event'];
 
-// Chart colors (one color per expense category)
+
+function cssColor(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
 const CATEGORY_COLORS = {
-  'Food': '#a57f61', 'Needs': '#9a643e', 'Wants': '#997740', 'Needs to Pay': '#63460e',
+  'Food': cssColor('--chart-1'),
+  'Needs': cssColor('--chart-2'),
+  'Wants': cssColor('--chart-3'),
+  'Needs to Pay': cssColor('--chart-4'),
 };
 
-// ---------- LOGIN TOKEN (kept in the browser) ----------
+
+function getToken() { return localStorage.getItem('dormledge_token'); }
 function getToken() { return localStorage.getItem('dormledge_token'); }
 function saveToken(token) { localStorage.setItem('dormledge_token', token); }
 function logout() {
@@ -196,3 +204,109 @@ function showBadge(badgeId, count) {
 function newestId(list) {
   return list.reduce((max, item) => Math.max(max, item.id), 0);
 }
+
+// ---------- MOBILE MENU (hamburger) ----------
+// Opens and closes the sidebar drawer on phones.
+function setupMobileMenu() {
+  const menuBtn = document.getElementById('menu-btn');
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('menu-backdrop');
+  if (!menuBtn || !sidebar || !backdrop) return;     // this page has no menu
+
+  function openMenu() {
+    sidebar.classList.add('open');
+    backdrop.classList.add('show');
+    menuBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closeMenu() {
+    sidebar.classList.remove('open');
+    backdrop.classList.remove('show');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  menuBtn.addEventListener('click', () => (sidebar.classList.contains('open') ? closeMenu() : openMenu()));
+  backdrop.addEventListener('click', closeMenu);                      // tap the dark area
+  sidebar.querySelectorAll('.nav-link').forEach((link) => link.addEventListener('click', closeMenu)); // tap a link
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });              // Esc key
+  window.addEventListener('resize', () => { if (window.innerWidth > 800) closeMenu(); });             // back to desktop size
+}
+document.addEventListener('DOMContentLoaded', setupMobileMenu);
+
+// ---------- RECEIPT (printable proof of payment) ----------
+// Turn "2026-11-05" or "2026-11-30T03:15:00.000Z" into "November 5, 2026"
+function receiptDate(text) {
+  if (!text) return '—';
+  const d = new Date(text.length === 10 ? text + 'T00:00:00' : text);
+  return d.toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+// bill = one PAID bill row.   info = { dorm, landlord, student, room }
+function showReceipt(bill, info) {
+  const receiptNo = 'DL-' + String(bill.id).padStart(5, '0');
+  const overlay = document.createElement('div');
+  overlay.className = 'receipt-overlay';
+  overlay.innerHTML = `
+    <div class="receipt-box">
+      <div class="receipt-paper" id="receipt-paper">
+        <div class="receipt-head">
+          <h2>${esc(info.dorm || 'Dormitory')}</h2>
+          <p>Official Receipt</p>
+        </div>
+        <div class="receipt-row"><span>Receipt No.</span><b>${receiptNo}</b></div>
+        <div class="receipt-row"><span>Date paid</span><b>${esc(receiptDate(bill.paid_at || bill.due_date))}</b></div>
+        <div class="receipt-row"><span>Received from</span><b>${esc(info.student)}</b></div>
+        <div class="receipt-row"><span>Room</span><b>${esc(info.room || '—')}</b></div>
+        <hr>
+        <div class="receipt-row"><span>Category</span><b>${esc(billCategory(bill))}</b></div>
+        <div class="receipt-row"><span>Type</span><b>${esc(billType(bill))}</b></div>
+        <div class="receipt-row"><span>Due date</span><b>${esc(receiptDate(bill.due_date))}</b></div>
+        <div class="receipt-total"><span>Amount paid</span><b>${peso(billAmount(bill))}</b></div>
+        <div class="receipt-stamp">PAID</div>
+        <div class="receipt-sign">
+          <div class="line"></div>
+          <span>${esc(info.landlord || 'Landlord')}<br>Landlord / Authorized signature</span>
+        </div>
+        <p class="receipt-note">Thank you! Please keep this receipt for your records.</p>
+      </div>
+      <div class="receipt-actions">
+        <button type="button" class="btn" id="receipt-print">Print / Save as PDF</button>
+        <button type="button" class="btn" id="receipt-close">Close</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  const close = () => overlay.remove();
+  overlay.querySelector('#receipt-close').addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });   // click the dark area
+  overlay.querySelector('#receipt-print').addEventListener('click', () => window.print());
+}
+// ---------- ICONS (small drawings, same style everywhere, work offline) ----------
+const ICONS = {
+  dashboard: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>',
+  file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  wallet: '<rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20M16 14h2"/>',
+  download: '<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  building: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  check: '<path d="M5 13l4 4L19 7"/>',
+};
+
+// icon('check') gives back the drawing, ready to put inside HTML text
+function icon(name) {
+  return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+}
+
+// Fill every <span data-icon="name"></span> that is written in the HTML
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-icon]').forEach((el) => { el.innerHTML = icon(el.dataset.icon); });
+});

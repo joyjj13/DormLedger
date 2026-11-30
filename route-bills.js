@@ -17,7 +17,7 @@ router.use(requireLogin);
 // ---------- STUDENT ----------
 router.get('/mine', requireRole('student'), async (req, res) => {
   const rows = await db
-    .prepare(`SELECT id, rent, utilities, bill_type, due_date, paid FROM bills
+    .prepare(`SELECT id, rent, utilities, bill_type, due_date, paid, paid_at FROM bills
               WHERE student_id = ? ORDER BY due_date DESC`)
     .all(req.user.id);
   res.json(rows);
@@ -28,7 +28,7 @@ router.get('/', requireRole('landlord'), async (req, res) => {
   // JOIN adds the student's name and room to every bill
   const rows = await db
 
-    .prepare(`SELECT b.id, b.rent, b.utilities, b.bill_type, b.due_date, b.paid,
+        .prepare(`SELECT b.id, b.rent, b.utilities, b.bill_type, b.due_date, b.paid, b.paid_at,
                      u.full_name AS student_name, u.room_number
               FROM bills b JOIN users u ON u.id = b.student_id
               WHERE b.landlord_id = ? ORDER BY b.due_date DESC, b.id DESC`)

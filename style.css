@@ -30,7 +30,16 @@
   --yellow: #C69A54;
   --red: #B87568;
   --green: #71816A;
+  --primary-soft: rgba(142, 105, 76, 0.15);
+  --green-soft:  rgba(113, 129, 106, 0.20);
+  --yellow-soft: rgba(198, 154, 84, 0.20);
+  --red-soft:    rgba(184, 117, 104, 0.20);
+  --star-off:    #D8C5B3;
 
+  --chart-1: #8e694c;  
+  --chart-2: #71816A;  
+  --chart-3: #C69A54; 
+  --chart-4: #B87568;  
   --radius: 16px;
 }
 
@@ -62,9 +71,9 @@ h1, h2, h3 { line-height: 1.25; }
   cursor: pointer; transition: 0.15s;
 }
 .btn:hover { background: #1d2741; text-decoration: none; }
-.btn-primary { background: var(--primary); color: var(--primary-dark); border-color: var(--primary); box-shadow: 0 6px 20px rgba(61, 220, 176, 0.28); }
+.btn-primary { background: var(--primary); color: var(--primary-dark); border-color: var(--primary); box-shadow: 0 6px 20px var(--primary-soft); }
 .btn-primary:hover { background: #5ae8c1; }
-.btn-danger { background: rgba(240, 103, 79, 0.15); color: var(--red); border-color: rgba(240, 103, 79, 0.4); }
+.btn-danger { background: var(--red-soft); color: var(--red); border-color: var(--red); }
 .btn-small { padding: 6px 12px; font-size: 12px; }
 .btn-full { width: 100%; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -118,7 +127,7 @@ textarea { resize: vertical; }
   padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: transparent;
   color: var(--muted); font-weight: 700; font-size: 14px; cursor: pointer;
 }
-.role-btn.active { border-color: var(--primary); background: rgba(61, 220, 176, 0.14); color: var(--text); }
+.role-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--text); }
 .auth-switch { text-align: center; margin-top: 18px; font-size: 14px; color: var(--muted); }
 .demo-box { margin-top: 18px; padding: 12px; border-radius: 10px; background: var(--card-soft); font-size: 12px; color: var(--muted); }
 
@@ -172,16 +181,16 @@ textarea { resize: vertical; }
 .table-wrap { overflow-x: auto; }        
 table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
 th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border); }
-td { padding: 11px 10px; border-bottom: 1px solid rgba(45, 53, 72, 0.6); }
+td { padding: 11px 10px; border-bottom: 1px solid var(--border); }
 tr:last-child td { border-bottom: none; }
 td.right, th.right { text-align: right; }
 .nowrap { white-space: nowrap; }
 
 .pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; background: var(--card-soft); }
-.pill.paid { background: rgba(79, 217, 143, 0.15); color: var(--green); }
-.pill.unpaid { background: rgba(242, 184, 75, 0.15); color: var(--yellow); }
-.pill.overdue { background: rgba(240, 103, 79, 0.15); color: var(--red); }
-.pill.tag { background: rgba(61, 220, 176, 0.15); color: var(--primary); font-size: 11px; }
+.pill.paid { background: var(--green-soft); color: var(--green); }
+.pill.unpaid { background: var(--yellow-soft); color: var(--yellow); }
+.pill.overdue { background: var(--red-soft); color: var(--red); }
+.pill.tag { background: var(--primary-soft); color: var(--primary); font-size: 11px; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
 
 .chart-box { position: relative; height: 290px; }   
@@ -205,9 +214,9 @@ td.right, th.right { text-align: right; }
 .filter-tabs button { background: none; border: none; color: var(--muted); font-weight: 700; font-size: 12px; padding: 5px 14px; border-radius: 7px; cursor: pointer; text-transform: capitalize; }
 .filter-tabs button.active { background: var(--primary); color: var(--primary-dark); }
 
-.stars { color: #4a5368; font-size: 20px; letter-spacing: 2px; }
+.stars { color: var(--star-off); font-size: 20px; letter-spacing: 2px; }
 .stars .on { color: var(--yellow); }
-.star-input button { background: none; border: none; font-size: 28px; color: #4a5368; cursor: pointer; padding: 0 2px; }
+.star-input button { background: none; border: none; font-size: 28px; color: var(--star-off); cursor: pointer; padding: 0 2px; }
 .star-input button.on { color: var(--yellow); }
 .feedback-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .feedback-form { background: var(--card-soft); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
@@ -298,9 +307,9 @@ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
 .cal-num { font-size: 13px; font-weight: 700; color: var(--muted); }
 .cal-day.today .cal-num { color: var(--primary); }
 .cal-dot { font-size: 13px; font-weight: 700; padding: 1px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cal-dot.upcoming { background: rgba(242, 184, 75, 0.2); color: var(--yellow); }
-.cal-dot.paid { background: rgba(79, 217, 143, 0.2); color: var(--green); }
-.cal-dot.overdue { background: rgba(240, 103, 79, 0.2); color: var(--red); }
+.cal-dot.upcoming { background: var(--yellow-soft); color: var(--yellow); }
+.cal-dot.paid { background: var(--green-soft); color: var(--green); }
+.cal-dot.overdue { background: var(--red-soft); color: var(--red); }
 .legend { margin-top: 14px; font-size: 13px; }
 
 .grid-2 > *, .grid-chart > * { min-width: 0; }   
@@ -505,3 +514,92 @@ dialog::backdrop {
 /* Brand text */
 .brand em { font-style: normal; color: #696F41; }
 .sidebar .brand em { color: #59702c; }
+
+/* ---------- MOBILE MENU (hamburger) ---------- */
+.mobile-bar, .menu-backdrop { display: none; }      /* nakatago sa computer */
+
+@media (max-width: 800px) {
+  /* top bar na may hamburger button */
+  .mobile-bar {
+    display: flex; align-items: center; gap: 12px;
+    position: sticky; top: 0; z-index: 30;
+    padding: 10px 14px;
+    background: var(--card); border-bottom: 1px solid var(--border);
+  }
+  .menu-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px;                       /* sapat ang laki para ma-tap */
+    background: var(--card-soft); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+  }
+  .mobile-title { font-weight: 800; color: var(--text); }
+
+  /* ang sidebar ay nagiging drawer na lumilitaw mula sa kaliwa */
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: 270px; max-width: 85vw; height: 100vh;
+    padding: 20px 14px;
+    transform: translateX(-100%);                    /* nakatago sa labas ng screen */
+    transition: transform 0.25s ease;
+    z-index: 50;
+  }
+  .sidebar.open { transform: translateX(0); box-shadow: 6px 0 24px rgba(0, 0, 0, 0.25); }
+
+  /* alisin ang dating itsura na "hilera sa taas" */
+  .sidebar .nav-groups { display: block; overflow-x: visible; padding-bottom: 0; }
+  .nav-title { display: block; }
+  .nav-link { white-space: normal; background: transparent; }
+  .sidebar-user { display: block; margin-top: auto; padding-top: 20px; }
+  .sidebar-user .role { margin-bottom: 10px; }
+
+  /* madilim na background sa likod ng bukas na drawer */
+  .menu-backdrop.show {
+    display: block; position: fixed; inset: 0; z-index: 40;
+    background: rgba(45, 32, 24, 0.45);
+  }
+}
+/* ---------- RECEIPT ---------- */
+.receipt-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(45, 32, 24, 0.55); overflow-y: auto;
+}
+.receipt-box { width: 100%; max-width: 420px; }
+.receipt-paper {
+  position: relative; padding: 24px 22px 20px;
+  background: #fff; color: #2b211a;
+  border: 1px solid var(--border); border-radius: 6px;
+  font-family: 'Courier New', monospace;
+}
+.receipt-head { text-align: center; border-bottom: 2px dashed #b9a794; padding-bottom: 12px; margin-bottom: 12px; }
+.receipt-head h2 { margin: 0; font-size: 20px; }
+.receipt-head p { margin: 4px 0 0; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
+.receipt-row, .receipt-total { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 14px; }
+.receipt-total { margin-top: 8px; padding-top: 10px; border-top: 2px dashed #b9a794; font-size: 17px; }
+.receipt-stamp {
+  position: absolute; right: 18px; top: 84px; transform: rotate(-14deg);
+  padding: 2px 12px; border: 3px solid var(--green); color: var(--green);
+  font-weight: 800; font-size: 22px; letter-spacing: 3px; border-radius: 6px; opacity: 0.85;
+}
+.receipt-sign { margin-top: 28px; text-align: center; font-size: 12px; }
+.receipt-sign .line { width: 70%; margin: 0 auto 6px; border-top: 1px solid #2b211a; }
+.receipt-note { margin: 16px 0 0; text-align: center; font-size: 11px; color: #6b5a4c; }
+.receipt-actions { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+
+/* When printing: show ONLY the receipt paper */
+@media print {
+  body * { visibility: hidden; }
+  #receipt-paper, #receipt-paper * { visibility: visible; }
+  .receipt-overlay { position: static; background: none; padding: 0; }
+  #receipt-paper { position: absolute; left: 0; top: 0; width: 100%; max-width: 420px; border: 1px solid #000; }
+  .receipt-actions { display: none; }
+}
+/* ---------- ICONS ---------- */
+.icon { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex-shrink: 0; }
+[data-icon] { display: inline-flex; margin-right: 6px; }
+
+/* colored dots for the calendar legend (instead of 🟠🟢🔴) */
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.dot-upcoming { background: var(--yellow); }
+.dot-paid { background: var(--green); }
+.dot-overdue { background: var(--red); }

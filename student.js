@@ -295,11 +295,20 @@ async function loadBills() {
     const box = document.getElementById('bill-table');
     if (!bills.length) { box.innerHTML = '<div class="empty">No bills issued to you yet.</div>'; return; }
     box.innerHTML = `<table>
-      <thead><tr><th>Due date</th><th>Category</th><th>Type</th><th class="right">Amount</th><th>Status</th></tr></thead>
+      <thead><tr><th>Due date</th><th>Category</th><th>Type</th><th class="right">Amount</th><th>Status</th><th></th></tr></thead>
       <tbody>${bills.map((b) => `
           <tr><td>${esc(b.due_date)}</td><td>${esc(billCategory(b))}</td><td>${esc(billType(b))}</td>
-            <td class="right"><b>${peso(billAmount(b))}</b></td><td>${statusPill(b.paid, b.due_date)}</td></tr>`).join('')}
+            <td class="right"><b>${peso(billAmount(b))}</b></td><td>${statusPill(b.paid, b.due_date)}</td>
+            <td class="right">${b.paid ? `<button type="button" class="btn btn-small" data-receipt="${b.id}">Receipt</button>` : ''}</td></tr>`).join('')}
           </tbody></table>`;
+
+    // Receipt button (only for paid bills)
+    box.querySelectorAll('[data-receipt]').forEach((btn) => btn.addEventListener('click', async () => {
+      const bill = bills.find((b) => b.id === Number(btn.dataset.receipt));
+      let card = {};
+      try { card = await api('GET', '/contact'); } catch (err) { /* the receipt still works without it */ }
+      showReceipt(bill, { dorm: card.dorm_name, landlord: card.landlord_name, student: me.full_name, room: me.room_number });
+    }));
   } catch (err) { toast(err.message, 'error'); }
 }
 
