@@ -62,8 +62,7 @@ async function loadDashboard() {
 // ---------- BILLS ----------
 async function loadBills() {
   try {
-    bills = await api('GET', '/bills');
-    fillExportMonths();
+  bills = await api('GET', '/bills');
     renderBills();
     renderMonthlyRecord();
   } catch (err) { toast(err.message, 'error'); }
@@ -265,80 +264,7 @@ showBadge('badge-feedback', list.filter((f) => f.id > seen).length);
     document.getElementById('feedback-wall').innerHTML = feedbackWallHTML(list);
   } catch (err) { toast(err.message, 'error'); }
 }
-// ---------- CSV DOWNLOADS (earnings report) ----------
-// Turn a list of rows into a .csv file and download it (it opens in Excel).
-function downloadCSV(filename, rows) {
-  const quote = (value) => `"${String(value).replace(/"/g, '""')}"`;
-  const text = rows.map((row) => row.map(quote).join(',')).join('\r\n');
-  // "\uFEFF" at the start lets Excel read the file correctly
-  const blob = new Blob(['\uFEFF' + text], { type: 'text/csv;charset=utf-8' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(link.href);
-}
 
-// Fill the month dropdown next to "Bills (CSV)" with the months that have bills
-function fillExportMonths() {
-  const select = document.getElementById('export-month');
-  const wanted = select.value || todayISO().slice(0, 7);   // first time: this month
-  const months = [...new Set(bills.map((b) => b.due_date.slice(0, 7)))].sort().reverse();
-  select.innerHTML = '<option value="all">All months</option>' +
-    months.map((m) => `<option value="${m}">${esc(monthLabel(m))}</option>`).join('');
-  select.value = months.includes(wanted) ? wanted : 'all';
-}
-
-// 1) MONTHLY REPORT: one row per month so the landlord can compare month to month
-function exportMonthlySummary() {
-  if (!bills.length) return toast('No bills to export yet', 'error');
-
-  // group the bills by the month of their due date, e.g. "2026-11"
-  const months = {};
-  bills.forEach((b) => {
-    const key = b.due_date.slice(0, 7);
-    if (!months[key]) months[key] = { rent: 0, utilities: 0, collected: 0, outstanding: 0, paid: 0, unpaid: 0 };
-    const m = months[key];
-    m.rent += b.rent;
-    m.utilities += b.utilities;
-    if (b.paid) { m.collected += b.rent + b.utilities; m.paid++; }
-    else { m.outstanding += b.rent + b.utilities; m.unpaid++; }
-  });
-
-  const rows = [['Month', 'Rent billed', 'Utilities billed', 'Total billed', 'Collected (earnings)', 'Outstanding (unpaid)',
-                 'Collection rate %', 'Paid bills', 'Unpaid bills', 'Earnings change vs previous month', 'Earnings change %']];
-  let previous = null;   // earnings of the month before (oldest month has none)
-  Object.keys(months).sort().forEach((key) => {
-    const m = months[key];
-    const total = m.rent + m.utilities;
-    rows.push([
-      monthLabel(key), m.rent.toFixed(2), m.utilities.toFixed(2), total.toFixed(2),
-      m.collected.toFixed(2), m.outstanding.toFixed(2),
-      total > 0 ? ((m.collected / total) * 100).toFixed(1) : '0.0',
-      m.paid, m.unpaid,
-      previous === null ? '' : (m.collected - previous).toFixed(2),
-      previous ? (((m.collected - previous) / previous) * 100).toFixed(1) : '',
-    ]);
-    previous = m.collected;
-  });
-  downloadCSV(`dormledge-monthly-report-${todayISO()}.csv`, rows);
-}
-
-// 2) BILLS LIST: every bill of the chosen month (or all months)
-function exportBills() {
-  const month = document.getElementById('export-month').value;   // "all" or "2026-11"
-  const list = bills
-    .filter((b) => month === 'all' || b.due_date.startsWith(month))
-    .sort((a, b) => a.due_date.localeCompare(b.due_date) || a.student_name.localeCompare(b.student_name));
-  if (!list.length) return toast('No bills for that month', 'error');
-
-  const rows = [['Student', 'Room', 'Due date', 'Category', 'Type', 'Amount', 'Status']];
-  list.forEach((b) => rows.push([
-    b.student_name, b.room_number, b.due_date, billCategory(b), billType(b), (b.rent + b.utilities).toFixed(2),
-    b.paid ? 'Paid' : (b.due_date < todayISO() ? 'Overdue' : 'Unpaid'),
-  ]));
-  downloadCSV(`dormledge-bills-${month === 'all' ? 'all-months' : month}.csv`, rows);
-}
 // ---------- MONTHLY EARNINGS RECORD (what the landlord actually earned each month) ----------
 // Earnings = bills marked Paid. Unpaid bills are shown separately as "still to collect".
 function monthlyRecord() {
@@ -447,8 +373,7 @@ function showMonthlyReport() {
 }
 // ---------- BUTTONS AND EVENTS ----------
 function setupButtons() {
-    document.getElementById('export-summary').addEventListener('click', showMonthlyReport);
-  document.getElementById('export-bills').addEventListener('click', exportBills);
+  document.getElementById('export-summary').addEventListener('click', showMonthlyReport);
   document.querySelector('a[href="#l-feedback"]').addEventListener('click', () => {
   setSeenId(me.id, 'feedback', newestFeedbackId);
   showBadge('badge-feedback', 0);

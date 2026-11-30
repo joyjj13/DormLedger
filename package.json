@@ -1,7 +1,7 @@
 {
   "name": "dormledge-final",
   "version": "1.0.0",
-  "description": "DormLedge - Student Allowance & Landlord Portal (IT 314 Final Project)",
+  "description": "DormLedger - Student Allowance & Landlord Portal (IT 314 Final Project)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

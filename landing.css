@@ -3,7 +3,7 @@
    (landing.css - para lang sa index.html)
 ========================================= */
 
-/* ----- 1. COLORS(dito mo babaguhin ang colors) ----- */
+/* ----- 1. COLORS----- */
 body.lp {
   --lp-ink: var(--text);
   --lp-text: var(--text);
@@ -70,7 +70,7 @@ body.lp {
   font-weight: 600;
   color: var(--lp-ink);
 }
-/* parehong hugis ng dalawa (para magkapareho ang box) */
+
 .lp a.lp-btn,
 .lp a.lp-link {
   padding: 7px 18px;
@@ -80,7 +80,7 @@ body.lp {
   color: #39270f;
   transition: background 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
-/* hover ng dalawa: may oblong box at tumataas nang kaunti */
+/* hover buttons */
 .lp a.lp-btn:hover,
 .lp a.lp-link:hover {
   background: #ba8b59;
@@ -110,7 +110,7 @@ body.lp {
   margin: 22px 8% 30px;
 }
 
-/* ----- 5. DALAWANG COLUMN: kaliwa = cards, kanan = larawan ----- */
+/*2columns*/
 .lp-hero {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
@@ -128,10 +128,10 @@ transform: scale(1.3);
   display: block;
   width: 110%;
   height: auto;
-  mix-blend-mode: multiply; /* tinatanggal ang puting background ng picture */
+  mix-blend-mode: multiply; 
 }
 
-/* ----- 6. ANG DALAWANG CARD (magkatabi) ----- */
+/*6. ANG DALAWANG CARD */
 .lp-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -145,7 +145,7 @@ transform: scale(1.3);
   padding: 20px;
   box-shadow: 2px 18px 30px rgba(165, 120, 87, 0.14);
 }
-/* ibaba ang landlord card */
+
 .lp-card:nth-child(2) {
   margin-top: 50px;
 }
@@ -184,7 +184,7 @@ transform: scale(1.3);
   font-weight: 800;
 }
 
-/* ----- 7. MALIIT NA "DASHBOARD" SA LOOB NG CARD ----- */
+/* ----- 7. miniDASHBOARD*/
 .lp-dash {
   border-radius: 12px;
   overflow: hidden;
@@ -272,7 +272,7 @@ transform: scale(1.3);
   font-size: 22px;
 }
 
-/* ----- 9. TATLONG FEATURES SA ILALIM ----- */
+/* ----- 9.3FEATURES ----- */
 .lp-features {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -355,12 +355,11 @@ transform: scale(1.3);
   }
 }
 .lp-circle {
-  color: #764928;          /* kulay ng icon */
+  color: #764928;         
 }
 .lp-circle svg {
   width: 38px;
   height: 38px;
 }
 .lp-circle svg.wide {
-  width: 42px;             /* mas malapad ang icon ng tao */
-}
+  width: 42px; }

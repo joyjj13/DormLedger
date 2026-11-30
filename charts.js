@@ -1,7 +1,5 @@
 // ============================================================
 // charts.js - draws the charts using Chart.js
-// REQUIREMENT: Modern web feature - dashboards and data visualization
-//
 // Chart.js is loaded from chart.umd.js (works offline).
 // Each function below draws ONE chart into a <canvas> in the page.
 // The numbers come from the backend (route-reports.js).
@@ -90,7 +88,7 @@ function drawTrendChart(canvasId, trend) {
 function drawMonthlyChart(canvasId, monthly) {
   if (!showChartOrMessage(canvasId, monthly.length > 0, 'Add bills to see monthly trends.')) return;
   newChart(canvasId, {
-    type: 'bar',                       // the main type is "bar"...
+    type: 'bar',                      
     data: {
       labels: monthly.map((m) => monthLabel(m.month)),
       datasets: [
@@ -99,32 +97,32 @@ function drawMonthlyChart(canvasId, monthly) {
           data: monthly.map((m) => m.rent),
           backgroundColor: cssColor('--chart-1'),
           borderRadius: 4,
-          order: 1,                    // bigger number = drawn first (behind the line)
-          yAxisID: 'y',                // uses the LEFT axis
+          order: 1,                    
+          yAxisID: 'y',                
         },
         {
-          type: 'line',                // ...but this dataset is drawn as a line
+          type: 'line',               
           label: 'Utilities',
           data: monthly.map((m) => m.utilities),
           borderColor: cssColor('--chart-2'),     // line color
           backgroundColor: cssColor('--chart-2'),  // color inside the dots
           pointBorderColor: cssColor('--card'), // color of the dot edge
           borderWidth: 3,
-          pointRadius: 6,              // size of the dots
+          pointRadius: 6,              
           pointBorderWidth: 3,
           pointHoverRadius: 8,
-          tension: 0.3,                // 0 = straight lines, higher = smoother curve
-          order: 0,                    // 0 = drawn on top of the bars
-          yAxisID: 'y2',               // uses the RIGHT axis
+          tension: 0.3,                
+          order: 0,                    
+          yAxisID: 'y2',               
         },
       ],
     },
     options: {
       maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },   // hover shows both values of that month
+      interaction: { mode: 'index', intersect: false },   
       scales: {
-        // Utilities are much smaller than rent, so the line gets its own scale on the right.
-        // (Delete the whole "y2" block and the two yAxisID lines if you want ONE shared scale.)
+
+// Utilities are much smaller than rent, so the line gets its own scale on the right.
         y:  { position: 'left',  beginAtZero: true, title: { display: true, text: 'Rent (₱)' } },
         y2: { position: 'right', beginAtZero: true, title: { display: true, text: 'Utilities (₱)' }, grid: { drawOnChartArea: false } },
       },

@@ -5,11 +5,10 @@
 // Load this file first in every page:  <script src="api.js"></script>
 // ============================================================
 
-// Same lists as constants.js (used for the dropdown menus)
+//for the dropdown menus
 const EXPENSE_CATEGORIES = ['Food', 'Needs', 'Wants', 'Needs to Pay'];
 
-// Expense Type choices that appear after the student picks a category
-// (Expenses page). You can add or rename types here.
+// Expense Types (Expenses page). You can add or rename types here.
 const EXPENSE_TYPES = {
   'Food': ['Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Drinks', 'Groceries'],
   'Needs': ['Transportation', 'School Supplies', 'Printing', 'Load / Data', 'Toiletries', 'Laundry', 'Medicine'],
@@ -23,9 +22,9 @@ const BILL_TYPES = {
   'Utilities Bill': ['Electricity', 'Water', 'WiFi'],
 };
 
-// One bill = ONE category. (Old bills made before this change may still hold both amounts.)
+// One bill = ONE category. 
 function billCategory(b) {
-  if (b.rent > 0 && b.utilities > 0) return 'Rent & Utilities';   // old combined bill
+  if (b.rent > 0 && b.utilities > 0) return 'Rent & Utilities';   
   return b.rent > 0 ? 'Rent' : 'Utilities Bill';
 }
 function billType(b) { return b.bill_type || '—'; }
@@ -96,7 +95,7 @@ async function requireLogin(role) {
     }
     return user;
   } catch (err) {
-    logout(); // token is old or the account was deleted
+    logout(); 
     return null;
   }
 }
@@ -159,7 +158,7 @@ function toast(message, type)
   area.appendChild(box);
   setTimeout(() => box.remove(), 3500);
 }
-// "Are you sure?" pop-up (replaces the browser's "localhost says" box). Gives back true or false.
+// "Are you sure?" pop-up. Gives back true or false.
 function confirmDialog(message, okText = 'Delete') {
   return new Promise((resolve) => {
     const overlay = document.createElement('div');
@@ -230,13 +229,12 @@ function newestId(list) {
   return list.reduce((max, item) => Math.max(max, item.id), 0);
 }
 
-// ---------- MOBILE MENU (hamburger) ----------
-// Opens and closes the sidebar drawer on phones.
+// Opens and closes the sidebar drawer on phones.(hamburger icon)
 function setupMobileMenu() {
   const menuBtn = document.getElementById('menu-btn');
   const sidebar = document.getElementById('sidebar');
   const backdrop = document.getElementById('menu-backdrop');
-  if (!menuBtn || !sidebar || !backdrop) return;     // this page has no menu
+  if (!menuBtn || !sidebar || !backdrop) return;     
 
   function openMenu() {
     sidebar.classList.add('open');
@@ -257,7 +255,7 @@ function setupMobileMenu() {
 }
 document.addEventListener('DOMContentLoaded', setupMobileMenu);
 
-// ---------- RECEIPT (printable proof of payment) ----------
+// RECEIPT (printable proof of payment)
 // Turn "2026-11-05" or "2026-11-30T03:15:00.000Z" into "November 5, 2026"
 function receiptDate(text) {
   if (!text) return '—';
@@ -265,47 +263,8 @@ function receiptDate(text) {
   return d.toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
-// bill = one PAID bill row.   info = { dorm, landlord, student, room }
-function showReceipt(bill, info) {
-  const receiptNo = 'DL-' + String(bill.id).padStart(5, '0');
-  const overlay = document.createElement('div');
-  overlay.className = 'receipt-overlay';
-  overlay.innerHTML = `
-    <div class="receipt-box">
-      <div class="receipt-paper" id="receipt-paper">
-        <div class="receipt-head">
-          <h2>${esc(info.dorm || 'Dormitory')}</h2>
-          <p>Official Receipt</p>
-        </div>
-        <div class="receipt-row"><span>Receipt No.</span><b>${receiptNo}</b></div>
-        <div class="receipt-row"><span>Date paid</span><b>${esc(receiptDate(bill.paid_at || bill.due_date))}</b></div>
-        <div class="receipt-row"><span>Received from</span><b>${esc(info.student)}</b></div>
-        <div class="receipt-row"><span>Room</span><b>${esc(info.room || '—')}</b></div>
-        <hr>
-        <div class="receipt-row"><span>Category</span><b>${esc(billCategory(bill))}</b></div>
-        <div class="receipt-row"><span>Type</span><b>${esc(billType(bill))}</b></div>
-        <div class="receipt-row"><span>Due date</span><b>${esc(receiptDate(bill.due_date))}</b></div>
-        <div class="receipt-total"><span>Amount paid</span><b>${peso(billAmount(bill))}</b></div>
-        <div class="receipt-stamp">PAID</div>
-        <div class="receipt-sign">
-          <div class="line"></div>
-          <span>${esc(info.landlord || 'Landlord')}<br>Landlord / Authorized signature</span>
-        </div>
-        <p class="receipt-note">Thank you! Please keep this receipt for your records.</p>
-      </div>
-      <div class="receipt-actions">
-        <button type="button" class="btn" id="receipt-print">Print / Save as PDF</button>
-        <button type="button" class="btn" id="receipt-close">Close</button>
-      </div>
-    </div>`;
-  document.body.appendChild(overlay);
 
-  const close = () => overlay.remove();
-  overlay.querySelector('#receipt-close').addEventListener('click', close);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });   // click the dark area
-  overlay.querySelector('#receipt-print').addEventListener('click', () => window.print());
-}
-// ---------- ICONS (small drawings, same style everywhere, work offline) ----------
+//ICONS (small drawings, same style everywhere, work offline)
 const ICONS = {
   dashboard: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
@@ -325,7 +284,7 @@ const ICONS = {
   undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   check: '<path d="M5 13l4 4L19 7"/>',
 };
-// ONE receipt for ALL the bills a student has already paid.
+//receipt for ALL the bills a student has already paid
 // paidBills = every bill with paid = 1.   info = { dorm, landlord, student, room, studentId }
 function showReceiptAll(paidBills, info) {
   const list = [...paidBills].sort((a, b) => (a.paid_at || a.due_date).localeCompare(b.paid_at || b.due_date));

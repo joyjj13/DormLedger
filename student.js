@@ -387,14 +387,7 @@ async function loadBills() {
           <tr><td>${esc(b.due_date)}</td><td>${esc(billCategory(b))}</td><td>${esc(billType(b))}</td>
             <td class="right"><b>${peso(billAmount(b))}</b></td><td>${statusPill(b.paid, b.due_date)}</td></tr>`).join('')}
           </tbody></table>`;
-
-    // Receipt button (only for paid bills)
-    box.querySelectorAll('[data-receipt]').forEach((btn) => btn.addEventListener('click', async () => {
-      const bill = bills.find((b) => b.id === Number(btn.dataset.receipt));
-      let card = {};
-      try { card = await api('GET', '/contact'); } catch (err) { /* the receipt still works without it */ }
-      showReceipt(bill, { dorm: card.dorm_name, landlord: card.landlord_name, student: me.full_name, room: me.room_number });
-    }));
+          
   } catch (err) { toast(err.message, 'error'); }
 }
 // One receipt that lists every bill marked Paid
