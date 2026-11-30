@@ -199,8 +199,10 @@ Base URL: `http://localhost:3000/api`. All routes need login except `GET /auth/d
 
 - **Project:** DormLedger – Student Allowance & Landlord Portal
 - **Course:** IT 314 – Web Systems and Technologies (Final Project 2026)
-- **Members:** _(add names and roles)_
-- **Repository:** _(add link)_
+- **Members:** _(De Villa, Rhizel Kristine L.
+Flores, Riana Gabrielle M. 
+Gutierrez, Jouanna Joy J. )
+- **Repository:** _(https://github.com/joyjj13/DormLedger)_
 
 ## 📄 License
 
