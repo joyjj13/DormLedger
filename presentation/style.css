@@ -15,7 +15,7 @@
 
 :root {
   /* WARM MOCHA COLOR PALETTE */
-  --bg: #F5EFE8;
+  --bg: #ede0d1;
   --card: #FFFCF8;
   --card-soft: #EDE2D6;
   --border: #D8C5B3;
@@ -29,7 +29,7 @@
   --blue: #A68B78;
   --yellow: #C69A54;
   --red: #B87568;
-  --green: #71816A;
+  --green: #4e6843;
   --primary-soft: rgba(142, 105, 76, 0.15);
   --green-soft:  rgba(113, 129, 106, 0.20);
   --yellow-soft: rgba(198, 154, 84, 0.20);
@@ -632,7 +632,11 @@ dialog::backdrop {
 .receipt-list { width: 100%; min-width: 0; margin-top: 12px; font-size: 13px; border-collapse: collapse; }
 .receipt-list th, .receipt-list td { padding: 6px 4px; text-align: left; border-bottom: 1px dashed #b9a794; }
 .receipt-list th { color: #6b5a4c; }
-.receipt-list .r { text-align: right; }
+/* the date shows once per day; a thin line separates the days */
+.receipt-list td { border-bottom: none; }
+.receipt-list tr.new-day td { border-top: 1px dashed #b9a794; }
+.receipt-list td.day { font-weight: 700; white-space: nowrap; }
+
 /* PAID stamp: bottom-right of the total line, partly over the amount (like a real stamp) */
 .receipt-paper.wide .receipt-total { position: relative; }
 .receipt-paper.wide .receipt-stamp {

@@ -305,10 +305,14 @@ function showReceiptAll(paidBills, info) {
         <div class="receipt-row"><span>Room</span><b>${esc(info.room || '—')}</b></div>
         <table class="receipt-list">
           <thead><tr><th>Date paid</th><th>Payment</th><th class="r">Amount</th></tr></thead>
-          <tbody>${list.map((b) => `
-            <tr><td>${esc(receiptDate(b.paid_at || b.due_date))}</td>
+                    <tbody>${list.map((b, i) => {
+            const day = receiptDate(b.paid_at || b.due_date);
+            const firstOfDay = i === 0 || day !== receiptDate(list[i - 1].paid_at || list[i - 1].due_date);   // show each date only once
+            return `
+            <tr class="${firstOfDay ? 'new-day' : ''}"><td class="nowrap day">${firstOfDay ? esc(day) : ''}</td>
               <td>${esc(billCategory(b))}${billType(b) !== '—' && billType(b) !== billCategory(b) ? ' · ' + esc(billType(b)) : ''}</td>
-              <td class="r">${peso(billAmount(b))}</td></tr>`).join('')}
+              <td class="r">${peso(billAmount(b))}</td></tr>`;
+          }).join('')}
           </tbody>
         </table>
                 <div class="receipt-total">
