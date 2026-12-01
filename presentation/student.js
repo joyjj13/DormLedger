@@ -60,18 +60,100 @@ async function loadDashboard() {
   } catch (err) { toast(err.message, 'error'); }
 }
 
+let lastBannerTitle = '';  
+let showPopupNext = false;  
 
-function renderBanner(r) {
-  let color, title;
-  if (r.allowance <= 0) { color = 'blue'; title = 'Set your monthly allowance'; }
-  else if (r.spentPct >= 100) { color = 'red'; title = 'Over budget'; }
-  else if (r.forecast > r.allowance) { color = 'red'; title = 'Over budget pace'; }
-  else if (r.spentPct >= 75) { color = 'yellow'; title = 'Watch your spending'; }
-  else { color = 'green'; title = 'On track'; }
+function showBudgetPopup(kind, title, text) {
+  const old = document.getElementById('budget-pop');
+  if (old) old.remove();
 
-  document.getElementById('banner').className = 'card banner ' + color;
-  document.getElementById('banner-title').textContent = title;
+  const box = document.createElement('div');
+  box.id = 'budget-pop';
+  box.className = 'budget-pop ' + kind;       // kind: bad, warn, good
+  box.setAttribute('role', 'alert');
+
+  const icon = document.createElement('div');
+  icon.className = 'bp-icon';
+  icon.textContent = kind === 'good' ? '✓' : '!';
+
+  const body = document.createElement('div');
+  body.className = 'bp-body';
+  const t = document.createElement('b');
+  t.textContent = title;
+  const p = document.createElement('span');
+  p.textContent = text;
+  body.append(t, p);
+
+  const x = document.createElement('button');
+  x.type = 'button';
+  x.className = 'bp-close';
+  x.setAttribute('aria-label', 'Close');
+  x.textContent = '×';
+  x.onclick = () => box.remove();
+
+  box.append(icon, body, x);
+  document.body.appendChild(box);
+
+  // kusang mawawala pagkatapos ng 6 segundo
+  setTimeout(() => {
+    if (!box.isConnected) return;
+    box.classList.add('bp-out');
+    setTimeout(() => box.remove(), 400);
+  }, 6000);
 }
+
+let budgetMsg = '';   // mensahe na ipapakita rin sa "Budget Alert"
+function renderBanner(r) {
+  const targets = (budget && budget.targets) || {};
+  const over = [], near = [];
+  EXPENSE_CATEGORIES.forEach((c) => {
+    const t = Number(targets[c]) || 0;
+    const a = (r.byCategory && r.byCategory[c]) || 0;
+    if (t <= 0) return;                                   // walang target ang category na ito
+    if (a > t) over.push(`${c} (${peso(a - t)} over)`);
+    else if (a >= t * 0.8) near.push(`${c} (${Math.round((a / t) * 100)}% used)`);
+  });
+  const hasTargets = EXPENSE_CATEGORIES.some((c) => (Number(targets[c]) || 0) > 0);
+
+  let color, title, popup = null;
+  if (r.allowance <= 0 && !hasTargets) {
+    color = 'blue'; title = 'Set your monthly allowance';
+  } else if (r.allowance > 0 && r.spentPct >= 100) {
+    color = 'red'; title = 'Over budget';
+    popup = ['bad', 'Over budget!', `You already spent more than your allowance by ${peso(r.spent - r.allowance)}.`];
+  } else if (over.length) {
+    color = 'red'; title = 'Over your target';
+    popup = ['bad', 'Over your budget target!', 'Over target: ' + over.join(', ') + '.'];
+  } else if (near.length) {
+    color = 'yellow'; title = 'Near your limit';
+    popup = ['warn', 'Careful!', 'Almost at your target: ' + near.join(', ') + '.'];
+  } else if (r.allowance > 0 && r.spentPct >= 75) {
+    color = 'yellow'; title = 'Watch your spending';
+    popup = ['warn', 'Careful!', `You have used ${r.spentPct.toFixed(0)}% of your allowance.`];
+  } else {
+    color = 'green'; title = 'On track';
+    popup = ['good', 'Good job!', 'You are still within your budget targets.'];
+  }
+
+  // para sa "Budget Alert" na text
+  budgetMsg = (popup && !(color === 'green' && r.spent <= 0)) ? popup[2] : '';
+
+  const el = document.getElementById('banner');
+  document.getElementById('banner-title').textContent = title;
+
+  const changed = title !== lastBannerTitle;
+  lastBannerTitle = title;
+
+  if (changed) {
+    el.className = 'card banner ' + color;
+    void el.offsetWidth;
+    el.classList.add(color === 'red' ? 'bad-anim' : 'good-anim');
+  }
+
+  if (popup && (changed || showPopupNext)) showBudgetPopup(popup[0], popup[1], popup[2]);
+  showPopupNext = false;
+}
+
 // 6 number cards
 function renderKpis(r) {
   const cards = [
@@ -151,6 +233,10 @@ async function saveExpense(event) {
     toast(editingId ? 'Expense updated' : 'Expense added');
     resetExpenseForm();
     loadExpenses();
+        toast(editingId ? 'Expense updated' : 'Expense added');
+    resetExpenseForm();
+    loadExpenses();
+    showPopupNext = true;     
     loadDashboard(); 
     
   } catch (err) { toast(err.message, 'error'); }
@@ -206,12 +292,13 @@ function renderAlert(r) {
   const alertBox = document.getElementById('alert');
   const forecastBox = document.getElementById('forecast');
 
-  if (r.allowance <= 0) {
-    alertBox.textContent = 'Set your monthly allowance (use the Allowance button) to get budget alerts.';
-  } else if (r.spentPct >= 100) {
+    if (budgetMsg) {
+    alertBox.textContent = budgetMsg;
+  } else if (r.allowance <= 0) {
     alertBox.textContent = `You are over your allowance by ${peso(r.spent - r.allowance)}. Try to pause Wants this month.`;
   } else if (r.forecast > r.allowance) {
-    alertBox.textContent = `You have used ${r.spentPct.toFixed(0)}% of your allowance, but at this pace you will go over it.`;
+    color = 'yellow'; title = 'Over budget pace';
+    popup = ['warn', 'Careful: over budget pace', 'At this pace, your money will not last until the end of the month.'];
   } else if (r.spentPct >= 75) {
     alertBox.textContent = `You have used ${r.spentPct.toFixed(0)}% of your allowance. Only ${peso(r.remaining)} is left.`;
   } else if (r.spent > 0) {

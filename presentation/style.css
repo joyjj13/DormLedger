@@ -170,12 +170,61 @@ textarea { resize: vertical; }
 .tone-primary .value { color: var(--primary); }
 
 /* Health banner on the student dashboard */
-.banner { border-left: 4px solid var(--primary); margin-bottom: 20px; }
-.banner.red { border-left-color: var(--red); }
-.banner.yellow { border-left-color: var(--yellow); }
-.banner.green { border-left-color: var(--green); }
-.banner.blue { border-left-color: var(--blue); }
-.banner .title { font-weight: 800; }
+.banner {
+  --b: var(--primary);
+  --bs: rgba(166, 139, 120, 0.15);
+  border-left: 4px solid var(--b);
+ background: #87643a;
+  margin-bottom: 20px;
+}
+.banner { border-left-width: 8px; }
+.banner h3, .banner .muted { color: #4e3d2b; }
+.banner.green  { --b: #71816A; --bs: rgba(113, 129, 106, 0.18); }
+.banner.yellow { --b: #C69A54; --bs: rgba(198, 154, 84, 0.18); }
+.banner.red    { --b: #B87568; --bs: rgba(184, 117, 104, 0.20); background: #f1e1cc; }
+.banner.blue   { --b: #A68B78; --bs: rgba(166, 139, 120, 0.15); }
+
+.banner .title {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 800; color: #7a5c3a;
+}
+/* maliit na tuldok na kumikislap */
+.banner .title::before {
+  content: ''; flex-shrink: 0;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--b);
+  border: 2px solid #cca882;
+  animation: dotPulse 1.8s ease-out infinite;
+}
+@keyframes dotPulse {
+  0%   { box-shadow: 0 0 0 0 var(--b); }
+  70%  { box-shadow: 0 0 0 10px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+/* OKAY pa ang budget: dahan-dahang lalabas */
+.banner.good-anim { animation: bannerPop 0.6s ease-out; }
+@keyframes bannerPop {
+  0%   { opacity: 0; transform: translateY(-12px) scale(0.98); }
+  60%  { opacity: 1; transform: translateY(2px) scale(1.01); }
+  100% { opacity: 1; transform: none; }
+}
+/* HINDI na okay: uuga nang isang beses, tapos may glow */
+.banner.bad-anim { animation: bannerShake 0.5s ease, bannerGlow 1.6s ease-in-out 0.5s 3; }
+@keyframes bannerShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+@keyframes bannerGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(184, 117, 104, 0); }
+  50%      { box-shadow: 0 0 18px 2px rgba(184, 117, 104, 0.45); }
+}
+/* para sa mga user na ayaw ng animation */
+@media (prefers-reduced-motion: reduce) {
+  .banner, .banner .title::before { animation: none !important; }
+}
 
 /* ---------- 5. TABLES, PILLS, CHARTS, DIALOGS ---------- */
 .table-wrap { overflow-x: auto; }        
@@ -695,3 +744,58 @@ body > *:not(.receipt-overlay) { display: none !important; }
 .confirm-box h3 { margin: 0 0 8px; font-size: 18px; }
 .confirm-box p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ---------- Budget popup (warning / good) ---------- */
+.budget-pop {
+  position: fixed; top: 20px; right: 20px; z-index: 9999;
+  display: flex; align-items: center; gap: 12px;
+  width: min(360px, calc(100vw - 40px));
+  padding: 14px 16px;
+  background: #FFF7EE; color: #3B2A1E;
+  border-left: 6px solid var(--pop, #71816A);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(59, 42, 30, 0.25);
+  animation: popIn 0.5s cubic-bezier(.2, .9, .3, 1.2);
+}
+.budget-pop.good { --pop: #71816A; }
+.budget-pop.warn { --pop: #C69A54; }
+.budget-pop.bad  { --pop: #B87568; animation: popIn 0.5s cubic-bezier(.2, .9, .3, 1.2), popShake 0.5s ease 0.5s; }
+
+.budget-pop .bp-icon {
+  flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--pop); color: #fff; font-weight: 800; font-size: 20px;
+}
+.budget-pop.bad .bp-icon { animation: iconPulse 1.2s ease-in-out infinite; }
+
+.budget-pop .bp-body { display: flex; flex-direction: column; gap: 2px; flex: 1; font-size: 14px; }
+.budget-pop .bp-body b { font-size: 15px; }
+.budget-pop .bp-close {
+  background: none; border: 0; cursor: pointer;
+  font-size: 22px; line-height: 1; color: #3B2A1E; opacity: .6;
+}
+.budget-pop .bp-close:hover { opacity: 1; }
+
+.budget-pop.bp-out { animation: popOut 0.4s ease forwards; }
+
+@keyframes popIn {
+  0%   { opacity: 0; transform: translateX(60px) scale(.9); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes popOut {
+  to { opacity: 0; transform: translateX(60px); }
+}
+@keyframes popShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  50% { transform: translateX(7px); }
+  75% { transform: translateX(-4px); }
+}
+@keyframes iconPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(184, 117, 104, .6); }
+  50%      { box-shadow: 0 0 0 10px rgba(184, 117, 104, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .budget-pop, .budget-pop .bp-icon { animation: none !important; }
+}
