@@ -1,6 +1,6 @@
 
 /*=========================================
-   DORMLEDGER - DARK MOCHA LANDING PAGE
+   DORMLEDGER - NOISE SHIMMER MOCHA
    landing.css - para lang sa index.html
 ========================================= */
 
@@ -19,7 +19,7 @@ body.lp {
   --lp-circle: #E8D3BD;
 
   margin: 0;
-  background: #2B1D16;
+  background: #6B5143;
   color: var(--lp-text);
 }
 
@@ -28,23 +28,30 @@ body.lp {
   color: inherit;
 }
 
-/* ----- 2. DARK MOCHA BACKGROUND ----- */
+/* ----- 2. NOISE SHIMMER MOCHA BACKGROUND ----- */
 .lp-page {
   max-width: none;
   margin: 24px auto;
   padding: 26px 8% 38px;
 
-  background: linear-gradient(
-    135deg,
-    #2B1D16 0%,
-    #3B261B 35%,
-    #4A3022 65%,
-    #2B1D16 100%
-  );
+  background: #6B5143;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 
   border: none;
   border-radius: 24px;
   box-shadow: none;
+}
+
+/* Noise Shimmer Effect Layer */
+.lp-shimmer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
 }
 
 /* ----- 3. NAVIGATION ----- */
@@ -100,7 +107,7 @@ body.lp {
     box-shadow 0.2s;
 }
 
-/* Hover buttons */
+/* Hover Buttons */
 .lp a.lp-btn:hover,
 .lp a.lp-link:hover {
   background: #C69A72;
@@ -148,12 +155,21 @@ body.lp {
   min-width: 0;
 }
 
+/* Soft Glow Behind the Logo */
 .lp-art {
-  padding-top: 20px;
+  padding: 20px;
+  border-radius: 24px;
+
+  background: radial-gradient(
+    ellipse,
+    rgba(232, 211, 189, 0.20) 0%,
+    rgba(232, 211, 189, 0.08) 45%,
+    transparent 72%
+  );
 }
 
 .lp-art img {
-  transform: scale(1.1);
+  transform: scale(1.05);
   transform-origin: center;
   display: block;
   width: 100%;

@@ -893,3 +893,46 @@ body {
         background: #71816A !important;
     }
 }
+/* LOGIN / SIGNUP - MOVING MOCHA BACKGROUND */
+body.auth-bg,
+body.auth-page {
+    min-height: 100vh;
+    background: linear-gradient(
+        120deg,
+        #80634F,
+        #C5A184,
+        #96745B,
+        #D8B998,
+        #80634F
+    ) !important;
+
+    background-size: 400% 400% !important;
+    animation: authMochaFlow 8s ease-in-out infinite !important;
+}
+
+@keyframes authMochaFlow {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+body.auth-bg .auth-box,
+body.auth-page .auth-box {
+    position: relative;
+    z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.auth-bg,
+    body.auth-page {
+        animation: none !important;
+    }
+}

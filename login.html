@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <!-- login.html - the LOG IN page. The logic is in frontend-auth.js -->
 <html lang="en">
@@ -8,13 +9,15 @@
   <link rel="icon" href="logo-name.png" />
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+
+<body class="auth-bg">
   <main class="auth-page">
     <div class="card auth-box">
       <a href="index.html" class="brand">
         <img src="logo-name.png" alt="DormLedger logo" class="brand-logo">
-       <span>Dorm<em>Ledger</em></span>
+        <span>Dorm<em>Ledger</em></span>
       </a>
+
       <h1>Welcome back</h1>
       <p class="sub">Log in to your student or landlord portal.</p>
 
@@ -23,15 +26,21 @@
           <label for="email">Email</label>
           <input type="email" id="email" required autocomplete="email">
         </div>
+
         <div class="field">
           <label for="password">Password</label>
           <input type="password" id="password" required autocomplete="current-password">
         </div>
-        <button type="submit" class="btn btn-primary btn-full">Log in</button>
+
+        <button type="submit" class="btn btn-primary btn-full">
+          Log in
+        </button>
       </form>
 
-      <p class="auth-switch">New to DormLedger? <a href="signup.html">Create an account</a></p>
-
+      <p class="auth-switch">
+        New to DormLedger?
+        <a href="signup.html">Create an account</a>
+      </p>
     </div>
   </main>
 
