@@ -7,6 +7,7 @@
 body.lp {
   --lp-ink: var(--text);
   --lp-text: var(--text);
+    overflow-x: hidden;
   --lp-muted: var(--muted);
   --lp-brown: var(--primary);
   --lp-green: var(--green);
@@ -18,7 +19,8 @@ body.lp {
   --lp-circle: var(--card-soft);
 
   margin: 0;
-  background: var(--bg);
+    background: linear-gradient(120deg, #F8ECE0, #EADBC8, #F3E3D0, #E6D2BC, #F8ECE0);
+    background: #D9BFA6;
   color: var(--lp-text);
 }
 .lp a {
@@ -29,11 +31,11 @@ body.lp {
 /* ----- 2. ANG BUONG "PAGE" NA MAY ROUNDED BORDER ----- */
 .lp-page {
   max-width: none;
-  margin: 24px auto;
+  margin: 0px auto;
   padding: 26px 8% 38px;
   background: none;
   border: none;
-  border-radius: 24px;
+  border-radius: 0px;
   box-shadow: none;
 }
 
@@ -73,17 +75,17 @@ body.lp {
 
 .lp a.lp-btn,
 .lp a.lp-link {
-  padding: 7px 18px;
+  padding: 10px 24px;
   border-radius: 980px;
   font-weight: 700;
-  font-size: 18px;
+  font-size: 20px;
   color: #39270f;
   transition: background 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 /* hover buttons */
 .lp a.lp-btn:hover,
 .lp a.lp-link:hover {
-  background: #ba8b59;
+  background: #825f3a;
   transform: translateY(-2px);
 }
 
@@ -100,8 +102,8 @@ body.lp {
 }
 .lp-intro p {
   margin: 10px 0 0;
-  font-size: 16px;
-  color: var(--lp-muted);
+  font-size: 22px;
+  color: #5a4028;
 }
 .lp-divider {
   border: none;
@@ -245,20 +247,20 @@ transform: scale(1.3);
 }
 .lp-one h2 {
   margin: 0;
-  font-size: 28px;
-  color: var(--lp-ink);
+  font-size: 40px;
+  color:  #3a260f;
 }
 .lp-one p {
   margin: 6px 0 16px;
-  font-size: 18px;
-  color: var(--lp-muted);
+  font-size: 22px;
+  color: #3a260f;
 }
 .lp-perks {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px 26px;
-  font-size: 13px;
+  gap: 14px 40px;
+  font-size: 19px;
   font-weight: 600;
   color: var(--lp-ink);
 }
@@ -305,8 +307,8 @@ transform: scale(1.3);
 }
 .lp-feature p {
   margin: 0;
-  font-size: 14px;
-  color: var(--lp-muted);
+  font-size: 18px;
+  color:#48311d;
 }
 
 /* ----- 10. TABLET ----- */
@@ -363,3 +365,68 @@ transform: scale(1.3);
 }
 .lp-circle svg.wide {
   width: 42px; }
+
+/* =========================================
+   MOVING MOCHA BACKGROUND (landing page)
+========================================= */
+
+/* mga posisyon ng bawat smudge (gagalawin ng animation) */
+@property --x1 { syntax: '<percentage>'; inherits: false; initial-value: 15%; }
+@property --y1 { syntax: '<percentage>'; inherits: false; initial-value: 20%; }
+@property --x2 { syntax: '<percentage>'; inherits: false; initial-value: 85%; }
+@property --y2 { syntax: '<percentage>'; inherits: false; initial-value: 25%; }
+@property --x3 { syntax: '<percentage>'; inherits: false; initial-value: 20%; }
+@property --y3 { syntax: '<percentage>'; inherits: false; initial-value: 95%; }
+@property --x4 { syntax: '<percentage>'; inherits: false; initial-value: 80%; }
+@property --y4 { syntax: '<percentage>'; inherits: false; initial-value: 85%; }
+
+body.lp {
+  position: relative;
+  overflow-x: hidden;
+  background: #D9BFA6;
+}
+
+body.lp::before {
+  content: '';
+  position: fixed;
+  inset: -0%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(35% 40% at var(--x1) var(--y1), #F6E7D4 0%, transparent 70%),
+    radial-gradient(55% 60% at var(--x2) var(--y2), #946e42e1 0%, transparent 75%),
+    radial-gradient(65% 70% at var(--x3) var(--y3), #856842 0%, transparent 78%),
+    radial-gradient(50% 55% at var(--x4) var(--y4), #D9A978 0%, transparent 70%);
+
+  animation: lpFlow 12s ease-in-out infinite;
+}
+
+@keyframes lpFlow {
+  0%   { --x1: 15%; --y1: 20%;  --x2: 85%; --y2: 25%;  --x3: 20%; --y3: 95%;  --x4: 80%; --y4: 85%; }
+  25%  { --x1: 55%; --y1: 50%;  --x2: 30%; --y2: 65%;  --x3: 65%; --y3: 35%;  --x4: 25%; --y4: 55%; }
+  50%  { --x1: 85%; --y1: 85%;  --x2: 15%; --y2: 80%;  --x3: 80%; --y3: 10%;  --x4: 20%; --y4: 15%; }
+  75%  { --x1: 40%; --y1: 60%;  --x2: 70%; --y2: 40%;  --x3: 35%; --y3: 65%;  --x4: 75%; --y4: 35%; }
+  100% { --x1: 15%; --y1: 20%;  --x2: 85%; --y2: 25%;  --x3: 20%; --y3: 95%;  --x4: 80%; --y4: 85%; }
+}
+
+/* maliwanag na bahagi sa likod ng logo (hindi tatamaan ng maitim) */
+body.lp::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 240px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 560px 190px at 14% 60px,
+    #E9D6BF 0%,
+    #E9D6BF 45%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.lp::before { animation: none; }
+}

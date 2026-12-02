@@ -799,3 +799,58 @@ body > *:not(.receipt-overlay) { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .budget-pop, .budget-pop .bp-icon { animation: none !important; }
 }
+
+/* LOGIN / SIGNUP - MOVING MOCHA BACKGROUND */
+body.auth-bg {
+  min-height: 100vh;
+  background: #D9BFA6;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body.auth-bg::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(35% 40% at 15% 20%, #F6E7D4 0%, transparent 70%),
+    radial-gradient(55% 60% at 85% 25%, #754a15 0%, transparent 75%),
+    radial-gradient(80% 85% at 20% 95%, #6e4714 0%, transparent 78%),
+    radial-gradient(50% 55% at 80% 85%, #976c40 0%, transparent 70%);
+  filter: blur(45px);
+  animation: authDrift 7s ease-in-out infinite; 
+}
+
+@keyframes authDrift {
+  0%   { transform: translate(0, 0) scale(1) rotate(0deg); }
+  33%  { transform: translate(12%, -10%) scale(1.25) rotate(10deg); }
+  66%  { transform: translate(-12%, 10%) scale(1.2) rotate(-10deg); }
+  100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+
+body.auth-bg::before {
+  content: '';
+  position: fixed;
+  inset: -5%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, #F6E7D4 0%, transparent 60%),
+    radial-gradient(closest-side, #A8704D 0%, transparent 65%),
+    radial-gradient(closest-side, #6B4631 0%, transparent 70%),
+    radial-gradient(closest-side, #D9A978 0%, transparent 60%);
+  background-size: 160% 160%, 160% 160%, 160% 160%, 160% 160%;
+  background-repeat: no-repeat;
+  filter: blur(40px);
+  animation: authFlow 14s ease-in-out infinite;
+}
+
+@keyframes authFlow {
+  0%   { background-position:   0%   0%, 100%   0%,   0% 100%, 100% 100%; }
+  25%  { background-position:  60%  40%,  30%  70%,  70%  30%,  20%  60%; }
+  50%  { background-position: 100% 100%,   0% 100%, 100%   0%,   0%   0%; }
+  75%  { background-position:  40%  60%,  70%  30%,  30%  70%,  80%  40%; }
+  100% { background-position:   0%   0%, 100%   0%,   0% 100%, 100% 100%; }
+}
