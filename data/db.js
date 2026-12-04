@@ -28,8 +28,12 @@ db.ready = (async () => {
   await client.executeMultiple(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
 
   const columns = (await client.execute('PRAGMA table_info(bills)')).rows.map((r) => r.name);
-  if (!columns.includes('bill_type')) {
+    if (!columns.includes('bill_type')) {
     await client.execute('ALTER TABLE bills ADD COLUMN bill_type TEXT');
+  }
+  // when the student pressed "I've paid" (NULL = not yet)
+  if (!columns.includes('student_notified_at')) {
+    await client.execute('ALTER TABLE bills ADD COLUMN student_notified_at TEXT');
   }
 })();
 module.exports = db;

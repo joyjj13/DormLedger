@@ -473,13 +473,24 @@ async function loadBills() {
     renderCalendar();
     const box = document.getElementById('bill-table');
     if (!bills.length) { box.innerHTML = '<div class="empty">No bills issued to you yet.</div>'; return; }
-        box.innerHTML = `<table>
-      <thead><tr><th>Due date</th><th>Category</th><th>Type</th><th class="right">Amount</th><th>Status</th></tr></thead>
+                box.innerHTML = `<table>
+      <thead><tr><th>Due date</th><th>Category</th><th>Type</th><th class="right">Amount</th><th>Status</th><th>Action</th></tr></thead>
       <tbody>${bills.map((b) => `
           <tr><td>${esc(b.due_date)}</td><td>${esc(billCategory(b))}</td><td>${esc(billType(b))}</td>
-            <td class="right"><b>${peso(billAmount(b))}</b></td><td>${statusPill(b.paid, b.due_date)}</td></tr>`).join('')}
+            <td class="right"><b>${peso(billAmount(b))}</b></td><td>${statusPill(b.paid, b.due_date)}</td>
+            <td>${b.paid ? '' : b.student_notified_at
+              ? '<span class="muted">Landlord notified</span>'
+              : `<button class="btn btn-small" data-action="notify-paid" data-id="${b.id}">I've paid</button>`}</td></tr>`).join('')}
           </tbody></table>`;
           
+  } catch (err) { toast(err.message, 'error'); }
+}
+// Student presses "I've paid" -> the landlord gets an email
+async function notifyPaid(id) {
+  try {
+    await api('POST', `/bills/${id}/notify-paid`);
+    toast('Your landlord was notified');
+    loadBills();
   } catch (err) { toast(err.message, 'error'); }
 }
 // One receipt that lists every bill marked Paid
@@ -686,6 +697,10 @@ function setupButtons() {
   document.getElementById('edit-targets').addEventListener('click', openBudgetDialog);
   document.getElementById('export-csv').addEventListener('click', showExpenseStatement);
     document.getElementById('receipt-all').addEventListener('click', openReceipt);
+      document.getElementById('bill-table').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="notify-paid"]');
+    if (btn) notifyPaid(btn.dataset.id);
+  });
   document.getElementById('search').addEventListener('input', renderExpenses);
   document.getElementById('expense-form').addEventListener('submit', saveExpense);
   document.getElementById('expense-category').addEventListener('change', (e) => fillExpenseTypes(e.target.value, ''));
