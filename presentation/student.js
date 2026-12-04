@@ -62,6 +62,7 @@ async function loadDashboard() {
 
 let lastBannerTitle = '';  
 let showPopupNext = false;  
+let bannerFirstRun = true;   // para hindi lagi  magpopup sa unang load ng page
 
 function showBudgetPopup(kind, title, text) {
   const old = document.getElementById('budget-pop');
@@ -150,8 +151,12 @@ function renderBanner(r) {
     el.classList.add(color === 'red' ? 'bad-anim' : 'good-anim');
   }
 
-  if (popup && (changed || showPopupNext)) showBudgetPopup(popup[0], popup[1], popup[2]);
+  // lalabas lang kapag may bagong expense, o nagbago ang estado habang ginagamit (hindi sa unang load)
+  if (popup && ((changed && !bannerFirstRun) || showPopupNext)) {
+    showBudgetPopup(popup[0], popup[1], popup[2]);
+  }
   showPopupNext = false;
+  bannerFirstRun = false;
 }
 
 // 6 number cards
